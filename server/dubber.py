@@ -64,6 +64,7 @@ EMOTIONS = ("neutral", "happy", "angry", "sad", "scared", "whisper")
 TRIES = int(os.environ.get("AJ_TRIES", "2"))          # voicings of a line before taking the best
 CHECK_MIN_WORDS = 3   # shorter lines are not checked
 MAX_CER = float(os.environ.get("AJ_MAX_CER", "0.2"))  # take check: above this, voice it again
+LIP_SLOWEST = 0.85  # demo lip sync: a short line is spoken at most this much slower
 # "best" sessions (the site's demo cartoons, voiced once and kept): more takes, stricter check
 BEST_TRIES, BEST_MIN_WORDS, BEST_MAX_CER = 4, 2, 0.12
 CONTEXT = 2        # neighbouring lines the translator sees on each side
@@ -206,7 +207,7 @@ class Dubber:
 
     def dub(self, line: str, before: list[str], after: list[str], slot: float, voice: str,
             compute: bool = True, gender: str | None = None, best: bool = False,
-            fixed: dict | None = None, pitch: float = 0.0) -> dict:
+            fixed: dict | None = None, pitch: float = 0.0, lip: float | None = None) -> dict:
         """{text, emotion, seconds, wav (path), cer}. With compute=False, raises NotCached unless
         every step is already on disk."""
         # the speaker's gender, for Macedonian past tense and adjectives, once prep takes it
@@ -237,7 +238,22 @@ class Dubber:
             if take2 is not None and take2["seconds"] < take["seconds"]:
                 text, take = text2, take2
                 fit = decide_fit(take["seconds"], slot, self.engine.max_stretch)
-        if fit.action != FitAction.ok:
+        if lip:
+            # demo cartoons: the line lasts about as long as the English one on screen (lip sync),
+            # spoken a bit slower or faster within natural limits; a pitched-up voice is voiced
+            # slower first, so after the pitch shift (which shortens it) it lands at that speed
+            f = 2 ** (pitch / 12)
+            want = min(max(take["seconds"] / f / lip, LIP_SLOWEST), 1.0 + self.engine.max_stretch)
+            speed = round(want / f, 2)
+            if abs(speed - 1.0) > 0.03:
+                try:
+                    paced = self.take(take["spoken"], voice, emotion, ref, speed, compute, seed=take.get("seed", 0))
+                    take = {**paced, "cer": take.get("cer")}
+                except NotCached:
+                    raise
+                except Exception:  # noqa: BLE001 - keep the normal-speed take
+                    log.exception("voicing %r at speed %.2f failed", take["spoken"], speed)
+        elif fit.action != FitAction.ok:
             speed = fit.tempo if fit.action == FitAction.stretch else 1.0 + self.engine.max_stretch
             try:
                 fast = self.take(take["spoken"], voice, emotion, ref, speed, compute, seed=take.get("seed", 0))
@@ -334,7 +350,8 @@ class Queue:
             try:
                 s.results[cue["id"]] = self.dubber.dub(cue["text"], before, after, slot, cue.get("voice") or voice,
                                                        compute=False, gender=cue.get("gender"), best=best,
-                                                       fixed=cue.get("fixed"), pitch=cue.get("pitch", 0.0))
+                                                       fixed=cue.get("fixed"), pitch=cue.get("pitch", 0.0),
+                                                       lip=(cue["end"] - cue["start"]) if best else None)
             except NotCached:
                 pass
             except Exception:  # noqa: BLE001 - a bad cache entry: dub it again
@@ -403,7 +420,8 @@ class Queue:
             try:
                 result = self.dubber.dub(cue["text"], before, after, slot, cue.get("voice") or s.voice,
                                          gender=cue.get("gender"), best=s.best, fixed=cue.get("fixed"),
-                                         pitch=cue.get("pitch", 0.0))
+                                         pitch=cue.get("pitch", 0.0),
+                                         lip=(cue["end"] - cue["start"]) if s.best else None)
                 error = None
             except Exception as e:  # noqa: BLE001 - one bad line must not stop the episode
                 log.exception("dubbing %s/%s failed", s.id, cue["id"])

@@ -14,8 +14,8 @@
   if (new URLSearchParams(location.search).get("lang") === "mk") LANG = "mk";
 
   const MK = {
-    "index.title": "AJgleame: цртани, серии и филмови синхронизирани на македонски додека гледате",
-    "demo.title": "AJgleame: демо на YouTube",
+    "index.title": "Ај гледаме · Цртани и серии на македонски",
+    "demo.title": "Демо · Ај гледаме",
     "logo.alt": "Англиски зборови влегуваат во дрво и излегуваат на македонски",
     "nav.how": "Како работи",
     "nav.install": "Инсталирај",
