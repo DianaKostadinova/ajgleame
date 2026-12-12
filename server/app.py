@@ -161,9 +161,9 @@ def voices() -> list[dict]:
     return _voices()
 
 
-def _apply_fixed(cues: list[dict], source: str, title_id: str) -> int:
-    """Lines whose Macedonian was checked by hand (server/fixed/<source>-<id>.json, a list of
-    {"at": start seconds, "en", "mk", "emotion"}): the cue gets "fixed" and skips the translator."""
+def _apply_fixed(cues: list[dict], source: str, title_id: str, voice_ids: set[str]) -> int:
+    """Lines checked by hand (server/fixed/<source>-<id>.json, a list of {"at": start seconds, "en",
+    and any of "mk" + "emotion" (skips the translator), "voice", "pitch" (semitones)})."""
     import json
     import re
     path = Path(__file__).resolve().parent / "fixed" / f"{source}-{re.sub(r'[^A-Za-z0-9_-]', '_', title_id)}.json"
@@ -173,7 +173,12 @@ def _apply_fixed(cues: list[dict], source: str, title_id: str) -> int:
     for f in json.loads(path.read_text(encoding="utf-8")):
         cue = min(cues, key=lambda c: abs(c["start"] - f["at"]), default=None)
         if cue is not None and abs(cue["start"] - f["at"]) < 0.05:
-            cue["fixed"] = {"mk": f["mk"], "emotion": f.get("emotion")}
+            if "mk" in f:
+                cue["fixed"] = {"mk": f["mk"], "emotion": f.get("emotion")}
+            if f.get("voice") in voice_ids:
+                cue["voice"] = f["voice"]
+            if f.get("pitch"):
+                cue["pitch"] = float(f["pitch"])
             n += 1
     return n
 
@@ -203,10 +208,11 @@ def new_session(body: NewSession) -> dict:
     if not auto and not body.cast:
         for c in cues:  # one voice for everyone (the speaker's gender still reaches the translator)
             c.pop("speaker", None)
-    roles = cast.assign(cues, voices_, voice, body.cast)
-    fixed = _apply_fixed(cues, body.source, body.title_id)
+    # hand-checked demo lines (server/fixed/): their Macedonian, voice and pitch win over the rest
+    fixed = _apply_fixed(cues, body.source, body.title_id, {v["id"] for v in voices_})
     if fixed:
-        log.info("%d lines of %s %s use hand-fixed Macedonian", fixed, body.source, body.title_id)
+        log.info("%d lines of %s %s are hand-checked", fixed, body.source, body.title_id)
+    roles = cast.assign(cues, voices_, voice, body.cast)
     s = queue.add(voice, cues, best=body.source == "youtube" and body.title_id in _demo_ids())
     s.source, s.title_id, s.roles = body.source, body.title_id, roles
     log.info("session %s is %s %s, voice %s, %d speakers (%d lines from the speakers file)",

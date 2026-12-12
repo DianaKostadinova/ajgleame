@@ -1,122 +1,403 @@
 [
  {
+  "at": 0.333,
+  "en": "These tunnels just keep going and going.",
+  "who": "peso",
+  "voice": "marko",
+  "pitch": 2
+ },
+ {
   "at": 4.125,
   "en": "Doing alright, Coba?",
   "mk": "Добро си, Коба?",
-  "emotion": "neutral"
+  "emotion": "neutral",
+  "who": "captain",
+  "voice": "petar"
+ },
+ {
+  "at": 5.958,
+  "en": "Coba, Coba.",
+  "who": "coba",
+  "voice": "mila",
+  "pitch": 4
+ },
+ {
+  "at": 11.916,
+  "en": "Coba?",
+  "who": "peso",
+  "voice": "marko",
+  "pitch": 2
+ },
+ {
+  "at": 13.041,
+  "en": "It's a dead end.",
+  "who": "captain",
+  "voice": "petar"
  },
  {
   "at": 14.666,
   "en": "But if we can't go forward, / how will we get to the sea?",
   "mk": "Ако не можеме напред, како ќе стигнеме до морето?",
-  "emotion": "neutral"
+  "emotion": "neutral",
+  "who": "peso",
+  "voice": "marko",
+  "pitch": 2
  },
  {
   "at": 21.0,
   "en": "Looks like we go up.",
   "mk": "Изгледа треба нагоре.",
-  "emotion": "neutral"
+  "emotion": "neutral",
+  "who": "captain",
+  "voice": "petar"
  },
  {
   "at": 29.5,
   "en": "Incredible. / These caves have dry sections, too.",
   "mk": "Неверојатно. Пештериве имаат и суви делови.",
-  "emotion": "happy"
+  "emotion": "happy",
+  "who": "captain",
+  "voice": "petar"
+ },
+ {
+  "at": 38.625,
+  "en": "Wow.",
+  "who": "captain",
+  "voice": "petar"
+ },
+ {
+  "at": 39.875,
+  "en": "Or at least damp, kind of slimy sections.",
+  "who": "peso",
+  "voice": "marko",
+  "pitch": 2
+ },
+ {
+  "at": 57.0,
+  "en": "Strange.",
+  "who": "captain",
+  "voice": "petar"
  },
  {
   "at": 58.333,
   "en": "This part of the cave / is full of little berries.",
   "mk": "Овој дел од пештерата е полн со мали бобинки.",
-  "emotion": "neutral"
+  "emotion": "neutral",
+  "who": "captain",
+  "voice": "petar"
+ },
+ {
+  "at": 63.375,
+  "en": "Those bats up there are dropping them.",
+  "who": "captain",
+  "voice": "petar"
  },
  {
   "at": 65.708,
   "en": "Captain, look at all those vines.",
   "mk": "Капетане, види ги сите овие лијани.",
-  "emotion": "neutral"
+  "emotion": "neutral",
+  "who": "peso",
+  "voice": "marko",
+  "pitch": 2
  },
  {
   "at": 68.833,
   "en": "Those aren't vines, Peso.",
   "mk": "Тоа не се лијани, Песо.",
-  "emotion": "neutral"
+  "emotion": "neutral",
+  "who": "captain",
+  "voice": "petar"
+ },
+ {
+  "at": 71.166,
+  "en": "They're roots, / from the trees in the jungle above us.",
+  "who": "captain",
+  "voice": "petar"
  },
  {
   "at": 75.166,
   "en": "They must have grown through holes / in the rocks to reach the water.",
   "mk": "Пораснале низ дупките во карпите за да стигнат до водата.",
-  "emotion": "neutral"
+  "emotion": "neutral",
+  "who": "captain",
+  "voice": "petar"
+ },
+ {
+  "at": 78.958,
+  "en": "And it's a good thing they're here.",
+  "who": "captain",
+  "voice": "petar"
  },
  {
   "at": 87.333,
   "en": "They're perfect / for swinging over these stalagmites.",
   "mk": "Одлични се за лулање над сталагмитите.",
-  "emotion": "happy"
+  "emotion": "happy",
+  "who": "captain",
+  "voice": "petar"
+ },
+ {
+  "at": 90.541,
+  "en": "Your turn, Peso.",
+  "who": "captain",
+  "voice": "petar"
+ },
+ {
+  "at": 93.5,
+  "en": "Remember, stay calm and don't panic.",
+  "who": "peso",
+  "voice": "marko",
+  "pitch": 2
+ },
+ {
+  "at": 97.833,
+  "en": "We can do this, Coba.",
+  "who": "peso",
+  "voice": "marko",
+  "pitch": 2
+ },
+ {
+  "at": 100.583,
+  "en": "Coba.",
+  "who": "peso",
+  "voice": "marko",
+  "pitch": 2
  },
  {
   "at": 106.125,
   "en": "That's it, Peso.",
   "mk": "Така, Песо!",
-  "emotion": "happy"
+  "emotion": "happy",
+  "who": "captain",
+  "voice": "petar"
+ },
+ {
+  "at": 107.958,
+  "en": "Hey, that wasn't so bad.",
+  "who": "peso",
+  "voice": "marko",
+  "pitch": 2
+ },
+ {
+  "at": 119.541,
+  "en": "Actually, it's kind of fun!",
+  "who": "peso",
+  "voice": "marko",
+  "pitch": 2
  },
  {
   "at": 133.958,
   "en": "Uh, oh. We're lost. Read the map.",
   "mk": "Ох, не. Се изгубивме. Прочитај ја мапата.",
-  "emotion": "neutral"
+  "emotion": "neutral",
+  "who": "veg",
+  "voice": "mila",
+  "pitch": 4
+ },
+ {
+  "at": 147.541,
+  "en": "Mango.",
+  "who": "veg",
+  "voice": "mila",
+  "pitch": 4
+ },
+ {
+  "at": 150.041,
+  "en": "Okay.",
+  "who": "veg",
+  "voice": "mila",
+  "pitch": 4
  },
  {
   "at": 155.833,
   "en": "Any luck, Vegimals?",
   "mk": "Најдовте ли нешто, Вегимали?",
-  "emotion": "neutral"
+  "emotion": "neutral",
+  "who": "tweak",
+  "voice": "elena"
+ },
+ {
+  "at": 157.583,
+  "en": "I found a mango.",
+  "who": "veg",
+  "voice": "mila",
+  "pitch": 4
  },
  {
   "at": 159.166,
   "en": "No, I mean have you seen any sign / of Peso and the Captain?",
   "mk": "Не, мислам, дали видовте трага од Песо и Капетанот?",
-  "emotion": "neutral"
+  "emotion": "neutral",
+  "who": "tweak",
+  "voice": "elena"
+ },
+ {
+  "at": 162.875,
+  "en": "Hmm... uh-uh.",
+  "who": "veg",
+  "voice": "mila",
+  "pitch": 4
  },
  {
   "at": 165.666,
   "en": "Well, I guess we'll just have / to keep looking until--",
   "mk": "Па, ќе мора да бараме сè додека...",
-  "emotion": "neutral"
+  "emotion": "neutral",
+  "who": "tweak",
+  "voice": "elena"
+ },
+ {
+  "at": 169.166,
+  "en": "Wait, I'm picking up some kind of signal.",
+  "who": "tweak",
+  "voice": "elena"
+ },
+ {
+  "at": 172.666,
+  "en": "It could be a clue!",
+  "who": "tweak",
+  "voice": "elena"
+ },
+ {
+  "at": 184.166,
+  "en": "Whatever's sending out that signal / is somewhere around here.",
+  "who": "tweak",
+  "voice": "elena"
+ },
+ {
+  "at": 188.541,
+  "en": "We've got to find it.",
+  "who": "tweak",
+  "voice": "elena"
+ },
+ {
+  "at": 194.083,
+  "en": "Don't see nothing.",
+  "who": "veg",
+  "voice": "mila",
+  "pitch": 4
  },
  {
   "at": 195.708,
   "en": "Ooh. Hoo, hoo. Found it.",
   "mk": "Оо. Ху-ху. Го најдов!",
-  "emotion": "happy"
+  "emotion": "happy",
+  "who": "veg",
+  "voice": "mila",
+  "pitch": 4
+ },
+ {
+  "at": 199.291,
+  "en": "Ta-da!",
+  "who": "veg",
+  "voice": "mila",
+  "pitch": 4
+ },
+ {
+  "at": 200.916,
+  "en": "That's a snail, Codish.",
+  "who": "tweak",
+  "voice": "elena"
+ },
+ {
+  "at": 202.916,
+  "en": "Snail.",
+  "who": "veg",
+  "voice": "mila",
+  "pitch": 4
+ },
+ {
+  "at": 206.125,
+  "en": "Goodbye.",
+  "who": "veg",
+  "voice": "mila",
+  "pitch": 4
+ },
+ {
+  "at": 208.5,
+  "en": "I found it!",
+  "who": "veg",
+  "voice": "mila",
+  "pitch": 4
+ },
+ {
+  "at": 211.458,
+  "en": "Ta-da!",
+  "who": "veg",
+  "voice": "mila",
+  "pitch": 4
+ },
+ {
+  "at": 213.25,
+  "en": "Codish, that's just a mango.",
+  "who": "tweak",
+  "voice": "elena"
+ },
+ {
+  "at": 219.916,
+  "en": "I found it!",
+  "who": "veg",
+  "voice": "mila",
+  "pitch": 4
+ },
+ {
+  "at": 221.666,
+  "en": "What did you find now, Codish?",
+  "who": "tweak",
+  "voice": "elena"
+ },
+ {
+  "at": 224.25,
+  "en": "Captain's compass.",
+  "who": "veg",
+  "voice": "mila",
+  "pitch": 4
  },
  {
   "at": 225.958,
   "en": "Cap's Octo Compass!",
   "mk": "Октокомпасот на Кап!",
-  "emotion": "happy"
+  "emotion": "happy",
+  "who": "tweak",
+  "voice": "elena"
  },
  {
   "at": 227.75,
   "en": "-Cheepa! / -Way to go, Codish!",
   "mk": "Чипа! Браво, Кодиш!",
-  "emotion": "happy"
+  "emotion": "happy",
+  "who": "tweak",
+  "voice": "elena"
  },
  {
   "at": 229.958,
   "en": "That's what was sending out the signal.",
   "mk": "Тоа го праќаше сигналот.",
-  "emotion": "neutral"
+  "emotion": "neutral",
+  "who": "tweak",
+  "voice": "elena"
  },
  {
   "at": 232.666,
   "en": "But how did it end up here?",
   "mk": "Ама како завршил тука?",
-  "emotion": "neutral"
+  "emotion": "neutral",
+  "who": "tweak",
+  "voice": "elena"
  },
  {
   "at": 236.583,
   "en": "Uh, oh!",
   "mk": "Ох-ох!",
-  "emotion": "scared"
+  "emotion": "scared",
+  "who": "tweak",
+  "voice": "elena"
+ },
+ {
+  "at": 239.416,
+  "en": "A parachute!",
+  "who": "tweak",
+  "voice": "elena"
  }
 ]

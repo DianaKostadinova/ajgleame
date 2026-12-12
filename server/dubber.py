@@ -206,7 +206,7 @@ class Dubber:
 
     def dub(self, line: str, before: list[str], after: list[str], slot: float, voice: str,
             compute: bool = True, gender: str | None = None, best: bool = False,
-            fixed: dict | None = None) -> dict:
+            fixed: dict | None = None, pitch: float = 0.0) -> dict:
         """{text, emotion, seconds, wav (path), cer}. With compute=False, raises NotCached unless
         every step is already on disk."""
         # the speaker's gender, for Macedonian past tense and adjectives, once prep takes it
@@ -246,7 +246,8 @@ class Dubber:
                 raise
             except Exception:  # noqa: BLE001 - keep the normal-speed take
                 log.exception("voicing %r faster failed", take["spoken"])
-        return {"text": text, "emotion": emotion, "seconds": take["seconds"], "wav": take["wav"],
+        wav = _pitched(take["wav"], pitch) if pitch else take["wav"]
+        return {"text": text, "emotion": emotion, "seconds": take["seconds"], "wav": wav,
                 "cer": take.get("cer")}
 
     def _parse(self, raw: str) -> tuple[str, str]:
@@ -257,6 +258,22 @@ class Dubber:
             text, emotion = raw.strip().splitlines()[0] if raw.strip() else "", "neutral"
         return text, emotion if emotion in EMOTIONS else "neutral"
 
+
+def _pitched(wav: str, semitones: float) -> str:
+    """A copy of the take a few semitones higher or lower, same length (a child's voice from Mila's,
+    for the hand-cast demo cartoons). Kept next to the take; the take itself is unchanged."""
+    out = Path(wav).with_name(f"{Path(wav).stem}.p{semitones:+g}.wav")
+    if out.is_file():
+        return str(out)
+    try:
+        import librosa
+        import soundfile as sf
+        y, sr = sf.read(wav, dtype="float32")
+        sf.write(out, librosa.effects.pitch_shift(y, sr=sr, n_steps=semitones), sr)
+        return str(out)
+    except Exception:  # noqa: BLE001 - the plain take is better than no line
+        log.exception("pitch shift of %s failed", wav)
+        return wav
 
 
 @dataclass
@@ -313,7 +330,7 @@ class Queue:
             try:
                 s.results[cue["id"]] = self.dubber.dub(cue["text"], before, after, slot, cue.get("voice") or voice,
                                                        compute=False, gender=cue.get("gender"), best=best,
-                                                       fixed=cue.get("fixed"))
+                                                       fixed=cue.get("fixed"), pitch=cue.get("pitch", 0.0))
             except NotCached:
                 pass
             except Exception:  # noqa: BLE001 - a bad cache entry: dub it again
@@ -381,7 +398,8 @@ class Queue:
             before, after, slot = s.context(i)
             try:
                 result = self.dubber.dub(cue["text"], before, after, slot, cue.get("voice") or s.voice,
-                                         gender=cue.get("gender"), best=s.best, fixed=cue.get("fixed"))
+                                         gender=cue.get("gender"), best=s.best, fixed=cue.get("fixed"),
+                                         pitch=cue.get("pitch", 0.0))
                 error = None
             except Exception as e:  # noqa: BLE001 - one bad line must not stop the episode
                 log.exception("dubbing %s/%s failed", s.id, cue["id"])

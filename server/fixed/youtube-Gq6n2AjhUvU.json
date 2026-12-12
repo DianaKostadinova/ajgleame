@@ -1,122 +1,308 @@
 [
  {
+  "at": 7.0,
+  "en": "La-la la-la-la! Oh...",
+  "who": "norrie",
+  "voice": "mila",
+  "pitch": 3
+ },
+ {
+  "at": 9.88,
+  "en": "What was that, Za-Za?",
+  "who": "norrie",
+  "voice": "mila",
+  "pitch": 3
+ },
+ {
   "at": 12.72,
   "en": "You want to go to bed now?",
   "mk": "Сакаш да одиш на спиење сега?",
-  "emotion": "neutral"
+  "emotion": "neutral",
+  "who": "norrie",
+  "voice": "mila",
+  "pitch": 3
+ },
+ {
+  "at": 15.32,
+  "en": "Well, let's find some pyjamas.",
+  "who": "norrie",
+  "voice": "mila",
+  "pitch": 3
  },
  {
   "at": 17.64,
   "en": "La-la-la-la-la-la-la...",
   "mk": "Ла-ла-ла-ла-ла!",
-  "emotion": "happy"
+  "emotion": "happy",
+  "who": "norrie",
+  "voice": "mila",
+  "pitch": 3
  },
  {
   "at": 19.68,
   "en": "la-la-la-la-la-la-la-la!",
   "mk": "Ла-ла-ла-ла-ла-ла!",
-  "emotion": "happy"
+  "emotion": "happy",
+  "who": "norrie",
+  "voice": "mila",
+  "pitch": 3
+ },
+ {
+  "at": 23.0,
+  "en": "Huh?!",
+  "who": "norrie",
+  "voice": "mila",
+  "pitch": 3
  },
  {
   "at": 24.2,
   "en": "Aaaaargh! Eeeeeek!",
   "mk": "Аааа! Иииик!",
-  "emotion": "scared"
+  "emotion": "scared",
+  "who": "norrie",
+  "voice": "mila",
+  "pitch": 3
+ },
+ {
+  "at": 26.96,
+  "en": "THEY SCREAM",
+  "who": "norrie",
+  "voice": "mila",
+  "pitch": 3
+ },
+ {
+  "at": 30.16,
+  "en": "NORRIE PANTS",
+  "who": "norrie",
+  "voice": "mila",
+  "pitch": 3
  },
  {
   "at": 33.04,
   "en": "You don't want your pyjamas now?",
   "mk": "Сега не сакаш пижами?",
-  "emotion": "neutral"
+  "emotion": "neutral",
+  "who": "norrie",
+  "voice": "mila",
+  "pitch": 3
+ },
+ {
+  "at": 35.4,
+  "en": "You want a glass of milk? All right.",
+  "who": "norrie",
+  "voice": "mila",
+  "pitch": 3
  },
  {
   "at": 39.16,
   "en": "La-la-la-la-la-la-la, / la-la-la-la-la-la-la-la.",
   "mk": "Ла-ла-ла-ла-ла, ла-ла-ла-ла!",
-  "emotion": "happy"
+  "emotion": "happy",
+  "who": "norrie",
+  "voice": "mila",
+  "pitch": 3
  },
  {
   "at": 43.68,
   "en": "Huh?! Aaaaargh!",
   "mk": "А?! Аааа!",
-  "emotion": "scared"
+  "emotion": "scared",
+  "who": "norrie",
+  "voice": "mila",
+  "pitch": 3
+ },
+ {
+  "at": 46.48,
+  "en": "Eeeeek!",
+  "who": "norrie",
+  "voice": "mila",
+  "pitch": 3
+ },
+ {
+  "at": 48.12,
+  "en": "THEY SCREAM",
+  "who": "norrie",
+  "voice": "mila",
+  "pitch": 3
+ },
+ {
+  "at": 50.36,
+  "en": "NORRIE PANTS",
+  "who": "norrie",
+  "voice": "mila",
+  "pitch": 3
  },
  {
   "at": 53.44,
   "en": "You don't want a glass of milk? / You want a story? Good idea.",
   "mk": "Не сакаш млеко? Сакаш приказна? Добра идеја.",
-  "emotion": "neutral"
+  "emotion": "neutral",
+  "who": "norrie",
+  "voice": "mila",
+  "pitch": 3
  },
  {
   "at": 58.52,
   "en": "La-la-la-la-la-la-la, / la-la-la-la-la-la-la-la.",
   "mk": "Ла-ла-ла-ла-ла, ла-ла-ла-ла!",
-  "emotion": "happy"
+  "emotion": "happy",
+  "who": "norrie",
+  "voice": "mila",
+  "pitch": 3
  },
  {
   "at": 63.44,
   "en": "Huh?! Arrrrgh!",
   "mk": "А?! Аааа!",
-  "emotion": "scared"
+  "emotion": "scared",
+  "who": "norrie",
+  "voice": "mila",
+  "pitch": 3
+ },
+ {
+  "at": 66.16,
+  "en": "Eeeeek!",
+  "who": "norrie",
+  "voice": "mila",
+  "pitch": 3
+ },
+ {
+  "at": 67.32,
+  "en": "THEY BOTH SCREAM",
+  "who": "norrie",
+  "voice": "mila",
+  "pitch": 3
  },
  {
   "at": 69.8,
   "en": "Spider! Spider! Me and Za-Za / saw a big spider!",
   "mk": "Пајак! Пајак! Јас и За-За видовме голем пајак!",
-  "emotion": "scared"
+  "emotion": "scared",
+  "who": "norrie",
+  "voice": "mila",
+  "pitch": 3
+ },
+ {
+  "at": 75.72,
+  "en": "Where? Everywhere!",
+  "who": "kids",
+  "voice": "elena",
+  "pitch": 4
+ },
+ {
+  "at": 79.84,
+  "en": "THEY GASP",
+  "who": "norrie",
+  "voice": "mila",
+  "pitch": 3
  },
  {
   "at": 81.76,
   "en": "Is it as big as an apple?",
   "mk": "Голем ли е како јаболко?",
-  "emotion": "neutral"
+  "emotion": "neutral",
+  "who": "kids",
+  "voice": "elena",
+  "pitch": 4
+ },
+ {
+  "at": 84.4,
+  "en": "CRUNCH / Um-yum-yum!",
+  "who": "kids",
+  "voice": "elena",
+  "pitch": 4
  },
  {
   "at": 87.2,
   "en": "Bigger!",
   "mk": "Поголем!",
-  "emotion": "happy"
+  "emotion": "happy",
+  "who": "norrie",
+  "voice": "mila",
+  "pitch": 3
  },
  {
   "at": 88.64,
   "en": "Big as a teddy?",
   "mk": "Голем како мече?",
-  "emotion": "neutral"
+  "emotion": "neutral",
+  "who": "kids",
+  "voice": "elena",
+  "pitch": 4
+ },
+ {
+  "at": 90.48,
+  "en": "Ummm!",
+  "who": "norrie",
+  "voice": "mila",
+  "pitch": 3
  },
  {
   "at": 91.88,
   "en": "Bigger!",
   "mk": "Поголем!",
-  "emotion": "happy"
+  "emotion": "happy",
+  "who": "norrie",
+  "voice": "mila",
+  "pitch": 3
  },
  {
   "at": 93.4,
   "en": "As big as a bed?",
   "mk": "Голем како кревет?",
-  "emotion": "neutral"
+  "emotion": "neutral",
+  "who": "kids",
+  "voice": "elena",
+  "pitch": 4
+ },
+ {
+  "at": 95.12,
+  "en": "BOING BOING BOING",
+  "who": "norrie",
+  "voice": "mila",
+  "pitch": 3
  },
  {
   "at": 96.32,
   "en": "Bigger! / BOING!",
   "mk": "Поголем!",
-  "emotion": "happy"
+  "emotion": "happy",
+  "who": "norrie",
+  "voice": "mila",
+  "pitch": 3
  },
  {
   "at": 98.28,
   "en": "As big as a house?",
   "mk": "Голем како куќа?",
-  "emotion": "neutral"
+  "emotion": "neutral",
+  "who": "kids",
+  "voice": "elena",
+  "pitch": 4
+ },
+ {
+  "at": 101.52,
+  "en": "Hello! / SCREAMING",
+  "who": "spider",
+  "voice": "petar",
+  "pitch": -2
  },
  {
   "at": 105.08,
   "en": "Bigger!",
   "mk": "Поголем!",
-  "emotion": "happy"
+  "emotion": "happy",
+  "who": "norrie",
+  "voice": "mila",
+  "pitch": 3
  },
  {
   "at": 106.64,
   "en": "THEY GASP / ALL: Duggee, Duggee!",
   "mk": "Дуги, Дуги!",
-  "emotion": "happy"
+  "emotion": "happy",
+  "who": "norrie",
+  "voice": "mila",
+  "pitch": 3
  }
 ]

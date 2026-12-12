@@ -42,6 +42,15 @@ box() {
 echo "== dubbing-studio code"
 bash "$STUDIO/infra/aws/box.sh" push code
 
+# Restart only when the server's code changed (its .py files, or the dubbing-studio code it imports):
+# a restart reloads the models for ~3.5 minutes. Data it reads per session (server/fixed/,
+# server/speakers/), the website, voices and the extension go live without one. --restart forces it.
+CODE_HASH=$( { find server -name '*.py' -not -path '*/__pycache__/*' | sort | xargs cat; git -C "$STUDIO" rev-parse HEAD; } | sha256sum | cut -c1-16)
+RESTART=1
+if [ "${FORCE_RESTART:-}" != 1 ] && [ "$(box 'cat /opt/aj/server.hash 2>/dev/null; systemctl is-active aj-server 2>/dev/null' | tr -s '[:space:]' ' ')" = "$CODE_HASH active " ]; then
+  RESTART=0
+fi
+
 echo "== AJgleame files"
 parts=()
 for d in server site voices extension; do [ -d "$d" ] && parts+=("$d"); done
@@ -55,7 +64,7 @@ KEY="${AJ_KEY:-$(box 'cat /opt/aj/key 2>/dev/null' || true)}"
 printf '%s' "$KEY" | box "umask 077; cat > /opt/aj/key"
 
 echo "== server"
-box 'bash -s' <<'EOF'
+box "RESTART=$RESTART CODE_HASH=$CODE_HASH bash -s" <<'EOF'
 set -e
 cd /opt/aj
 # Smaller boxes (g6.xlarge: 16 GB RAM) cannot map the translator's 17 GB weights file without swap
@@ -109,6 +118,11 @@ WantedBy=multi-user.target
 UNIT
 sudo systemctl daemon-reload
 sudo systemctl enable aj-server >/dev/null 2>&1
+if [ "$RESTART" = 0 ]; then
+  echo "server code unchanged: no restart, the models stay loaded"
+  curl -sf localhost:8000/health; echo
+  exit 0
+fi
 sudo systemctl stop aj-server 2>/dev/null || true
 pkill -f 'uvicorn server.app:app' 2>/dev/null || true   # one started by hand or an older deploy
 for _ in $(seq 1 20); do pgrep -f 'uvicorn server.app:app' >/dev/null || break; sleep 1; done
@@ -116,6 +130,7 @@ pkill -9 -f 'uvicorn server.app:app' 2>/dev/null || true
 sudo systemctl start aj-server
 for _ in $(seq 1 60); do curl -sf localhost:8000/health >/dev/null && break; sleep 2; done
 curl -sf localhost:8000/health || { echo "server did not start:"; tail -n 40 /opt/aj/server.log; exit 1; }
+echo "$CODE_HASH" > /opt/aj/server.hash
 echo
 EOF
 

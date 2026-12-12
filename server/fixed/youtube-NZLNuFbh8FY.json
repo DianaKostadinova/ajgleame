@@ -3,198 +3,528 @@
   "at": 0.0,
   "en": "Captain Barnacles and Peso / could be anywhere.",
   "mk": "Капетанот Барнаклс и Песо може да се било каде.",
-  "emotion": "neutral"
+  "emotion": "neutral",
+  "who": "dashi",
+  "voice": "elena"
+ },
+ {
+  "at": 2.708,
+  "en": "And their air tanks / are almost empty by now.",
+  "who": "dashi",
+  "voice": "elena"
  },
  {
   "at": 5.75,
   "en": "So let's go find 'em. / Everybody, hang on to your hats!",
   "mk": "Ајде да ги најдеме. Сите, држете се!",
-  "emotion": "happy"
+  "emotion": "happy",
+  "who": "kwazii",
+  "voice": "marko"
+ },
+ {
+  "at": 9.916,
+  "en": "[Gup-Q whirring]",
+  "who": "dashi",
+  "voice": "elena"
+ },
+ {
+  "at": 14.208,
+  "en": "Kwazii, head to the right, / into that tunnel.",
+  "who": "dashi",
+  "voice": "elena"
  },
  {
   "at": 16.25,
   "en": "You got it,&nbsp;Dashi.",
   "mk": "Важи, Даши.",
-  "emotion": "neutral"
+  "emotion": "neutral",
+  "who": "kwazii",
+  "voice": "marko"
  },
  {
   "at": 23.791,
   "en": "Easy, Kwazii. / You've got to be extra careful in here.",
   "mk": "Полека, Квази. Тука мора да внимаваш.",
-  "emotion": "neutral"
+  "emotion": "neutral",
+  "who": "dashi",
+  "voice": "elena"
  },
  {
   "at": 26.916,
   "en": "Don't worry about me,&nbsp;Dashi.",
   "mk": "Не грижи се за мене, Даши.",
-  "emotion": "neutral"
+  "emotion": "neutral",
+  "who": "kwazii",
+  "voice": "marko"
+ },
+ {
+  "at": 28.708,
+  "en": "I'm always careful!",
+  "who": "kwazii",
+  "voice": "marko"
+ },
+ {
+  "at": 31.166,
+  "en": "-Yeah! / -[Tunip cheering]",
+  "who": "veg",
+  "voice": "mila",
+  "pitch": 4
  },
  {
   "at": 33.041,
   "en": "-Woah! Wow! / -[Tunip cheering]",
   "mk": "Леле!",
-  "emotion": "happy"
+  "emotion": "happy",
+  "who": "veg",
+  "voice": "mila",
+  "pitch": 4
+ },
+ {
+  "at": 35.916,
+  "en": "[all cheering]",
+  "who": "dashi",
+  "voice": "elena"
+ },
+ {
+  "at": 38.208,
+  "en": "-[Dashi] Oh! / -[alarm sounding]",
+  "who": "dashi",
+  "voice": "elena"
+ },
+ {
+  "at": 40.125,
+  "en": "[Dashi gasps]",
+  "who": "dashi",
+  "voice": "elena"
+ },
+ {
+  "at": 41.875,
+  "en": "Look out!",
+  "who": "dashi",
+  "voice": "elena"
+ },
+ {
+  "at": 43.208,
+  "en": "[all screaming]",
+  "who": "dashi",
+  "voice": "elena"
+ },
+ {
+  "at": 49.416,
+  "en": "[alarm beeping]",
+  "who": "dashi",
+  "voice": "elena"
+ },
+ {
+  "at": 50.833,
+  "en": "[Dashi] Kwazii!",
+  "who": "dashi",
+  "voice": "elena"
+ },
+ {
+  "at": 52.25,
+  "en": "Look out! Look out!",
+  "who": "dashi",
+  "voice": "elena"
+ },
+ {
+  "at": 54.166,
+  "en": "-[Dashi screaming] / -[Kwazii laughing]",
+  "who": "dashi",
+  "voice": "elena"
+ },
+ {
+  "at": 59.625,
+  "en": "[alarm beeping]",
+  "who": "dashi",
+  "voice": "elena"
+ },
+ {
+  "at": 62.166,
+  "en": "Kwazii, stop!",
+  "who": "dashi",
+  "voice": "elena"
  },
  {
   "at": 64.75,
   "en": "Ah! What's this?",
   "mk": "А! Што е ова?",
-  "emotion": "neutral"
+  "emotion": "neutral",
+  "who": "kwazii",
+  "voice": "marko"
  },
  {
   "at": 66.708,
   "en": "A dead end?",
   "mk": "Ќорсокак?",
-  "emotion": "neutral"
+  "emotion": "neutral",
+  "who": "kwazii",
+  "voice": "marko"
+ },
+ {
+  "at": 68.25,
+  "en": "Hmm...",
+  "who": "dashi",
+  "voice": "elena"
+ },
+ {
+  "at": 69.916,
+  "en": "Maybe not.",
+  "who": "dashi",
+  "voice": "elena"
+ },
+ {
+  "at": 71.375,
+  "en": "[sounds echoing]",
+  "who": "dashi",
+  "voice": "elena"
+ },
+ {
+  "at": 74.291,
+  "en": "[Dashi] Ah-ha!",
+  "who": "dashi",
+  "voice": "elena"
  },
  {
   "at": 75.5,
   "en": "Follow me.",
   "mk": "Следете ме.",
-  "emotion": "neutral"
+  "emotion": "neutral",
+  "who": "dashi",
+  "voice": "elena"
  },
  {
   "at": 78.291,
   "en": "Dashi, I can't help but notice / we're leaving the Gup-Q.",
   "mk": "Даши, гледам дека ја оставаме Гуп-К.",
-  "emotion": "neutral"
+  "emotion": "neutral",
+  "who": "kwazii",
+  "voice": "marko"
  },
  {
   "at": 82.0,
   "en": "I don't think we can make it through / this next section. It's too narrow.",
   "mk": "Мислам дека нема да поминеме. Премногу е тесно.",
-  "emotion": "neutral"
+  "emotion": "neutral",
+  "who": "kwazii",
+  "voice": "marko"
+ },
+ {
+  "at": 85.5,
+  "en": "-[Gup-Q whirring] / -We'll take the&nbsp;Q scooters.",
+  "who": "dashi",
+  "voice": "elena"
  },
  {
   "at": 88.416,
   "en": "-[Kwazii chuckles] Now you're talking. / -Zuupa!",
   "mk": "Е, сега зборуваш! Зупа!",
-  "emotion": "happy"
+  "emotion": "happy",
+  "who": "kwazii",
+  "voice": "marko"
+ },
+ {
+  "at": 93.75,
+  "en": "[clicking]",
+  "who": "dashi",
+  "voice": "elena"
  },
  {
   "at": 95.666,
   "en": "-But where are we going? / -Up!",
   "mk": "Ама каде одиме? Нагоре!",
-  "emotion": "neutral"
+  "emotion": "neutral",
+  "who": "veg",
+  "voice": "mila",
+  "pitch": 4
+ },
+ {
+  "at": 98.166,
+  "en": "[scooters whirring]",
+  "who": "dashi",
+  "voice": "elena"
+ },
+ {
+  "at": 109.041,
+  "en": "Whoa!",
+  "who": "veg",
+  "voice": "mila",
+  "pitch": 4
+ },
+ {
+  "at": 110.375,
+  "en": "This cave just keeps going and going.",
+  "who": "kwazii",
+  "voice": "marko"
+ },
+ {
+  "at": 115.666,
+  "en": "Activate wheels.",
+  "who": "dashi",
+  "voice": "elena"
  },
  {
   "at": 120.625,
   "en": "[Kwazii] Captain!",
   "mk": "Капетане!",
-  "emotion": "neutral"
+  "emotion": "neutral",
+  "who": "kwazii",
+  "voice": "marko"
+ },
+ {
+  "at": 121.833,
+  "en": "Peso! Are you in here?",
+  "who": "kwazii",
+  "voice": "marko"
+ },
+ {
+  "at": 129.083,
+  "en": "I don't see anything here but stalagmites.",
+  "who": "kwazii",
+  "voice": "marko"
+ },
+ {
+  "at": 132.916,
+  "en": "[Dashi] Look out!",
+  "who": "dashi",
+  "voice": "elena"
  },
  {
   "at": 134.041,
   "en": "Zuupa!",
   "mk": "Зупа!",
-  "emotion": "happy"
+  "emotion": "happy",
+  "who": "veg",
+  "voice": "mila",
+  "pitch": 4
  },
  {
   "at": 134.958,
   "en": "-This way! / -Right.",
   "mk": "Оттука! Важи.",
-  "emotion": "neutral"
+  "emotion": "neutral",
+  "who": "dashi",
+  "voice": "elena"
+ },
+ {
+  "at": 137.0,
+  "en": "[all cheering]",
+  "who": "dashi",
+  "voice": "elena"
+ },
+ {
+  "at": 145.083,
+  "en": "[Dashi] Now up here!",
+  "who": "dashi",
+  "voice": "elena"
  },
  {
   "at": 152.333,
   "en": "We're almost through.",
   "mk": "Речиси излеговме.",
-  "emotion": "neutral"
+  "emotion": "neutral",
+  "who": "kwazii",
+  "voice": "marko"
  },
  {
   "at": 154.083,
   "en": "Not quite.",
   "mk": "Не баш.",
-  "emotion": "neutral"
+  "emotion": "neutral",
+  "who": "dashi",
+  "voice": "elena"
  },
  {
   "at": 155.041,
   "en": "[Dashi] Look!",
   "mk": "Види!",
-  "emotion": "neutral"
+  "emotion": "neutral",
+  "who": "dashi",
+  "voice": "elena"
+ },
+ {
+  "at": 156.5,
+  "en": "[Tunip speaking Vegimalese]",
+  "who": "dashi",
+  "voice": "elena"
  },
  {
   "at": 159.708,
   "en": "Full speed ahead,&nbsp;Dashi!",
   "mk": "Со полна брзина, Даши!",
-  "emotion": "happy"
+  "emotion": "happy",
+  "who": "kwazii",
+  "voice": "marko"
+ },
+ {
+  "at": 163.791,
+  "en": "[all screaming]",
+  "who": "dashi",
+  "voice": "elena"
+ },
+ {
+  "at": 167.916,
+  "en": "[Tunip cheering]",
+  "who": "dashi",
+  "voice": "elena"
  },
  {
   "at": 169.208,
   "en": "-That was a close one. / -[Kwazii chuckles]",
   "mk": "За малку!",
-  "emotion": "neutral"
+  "emotion": "neutral",
+  "who": "dashi",
+  "voice": "elena"
  },
  {
   "at": 172.083,
   "en": "That was incredible! Let's do it again! / [chuckles]",
   "mk": "Неверојатно беше! Ајде пак!",
-  "emotion": "happy"
+  "emotion": "happy",
+  "who": "kwazii",
+  "voice": "marko"
  },
  {
   "at": 176.416,
   "en": "I mean after we find&nbsp;Peso / and Captain Barnacles, of course.",
   "mk": "Мислам, откако ќе ги најдеме Песо и Капетанот, се разбира.",
-  "emotion": "neutral"
+  "emotion": "neutral",
+  "who": "kwazii",
+  "voice": "marko"
+ },
+ {
+  "at": 181.0,
+  "en": "[sounds echoing]",
+  "who": "dashi",
+  "voice": "elena"
+ },
+ {
+  "at": 183.625,
+  "en": "[Dashi] We're really deep now.",
+  "who": "dashi",
+  "voice": "elena"
+ },
+ {
+  "at": 185.708,
+  "en": "[scooters whirring]",
+  "who": "dashi",
+  "voice": "elena"
+ },
+ {
+  "at": 189.083,
+  "en": "And the cave's getting much narrower.",
+  "who": "dashi",
+  "voice": "elena"
  },
  {
   "at": 194.125,
   "en": "Look. We've got company.",
   "mk": "Видете. Имаме друштво.",
-  "emotion": "neutral"
+  "emotion": "neutral",
+  "who": "kwazii",
+  "voice": "marko"
+ },
+ {
+  "at": 196.916,
+  "en": "M-m-monsters?",
+  "who": "veg",
+  "voice": "mila",
+  "pitch": 4
+ },
+ {
+  "at": 198.5,
+  "en": "No, not cave monsters,&nbsp;Tunip.",
+  "who": "dashi",
+  "voice": "elena"
+ },
+ {
+  "at": 201.25,
+  "en": "Just little white cave fish and shrimp.",
+  "who": "dashi",
+  "voice": "elena"
  },
  {
   "at": 203.666,
   "en": "Aye. It feels like they're watching us.",
   "mk": "Ај. Како да нè гледаат.",
-  "emotion": "whisper"
+  "emotion": "whisper",
+  "who": "kwazii",
+  "voice": "marko"
  },
  {
   "at": 206.5,
   "en": "[chuckles] I don't think so,&nbsp;Kwazii.",
   "mk": "Не верувам, Квази.",
-  "emotion": "neutral"
+  "emotion": "neutral",
+  "who": "dashi",
+  "voice": "elena"
+ },
+ {
+  "at": 208.125,
+  "en": "-Most of them don't even have eyes. / -You mean they're blind?",
+  "who": "dashi",
+  "voice": "elena"
  },
  {
   "at": 212.083,
   "en": "We sure are, but we get around okay.",
   "mk": "Така е, ама добро се снаоѓаме.",
-  "emotion": "neutral"
+  "emotion": "neutral",
+  "who": "fish",
+  "voice": "petar"
  },
  {
   "at": 215.916,
   "en": "We use special sensors on our bodies / to feel our way around.",
   "mk": "Користиме посебни сензори на телото за да се снаоѓаме.",
-  "emotion": "neutral"
+  "emotion": "neutral",
+  "who": "fish",
+  "voice": "petar"
  },
  {
   "at": 221.041,
   "en": "Un, hello. We're looking / for some friends of ours.",
   "mk": "Ам, здраво. Бараме наши пријатели.",
-  "emotion": "neutral"
+  "emotion": "neutral",
+  "who": "dashi",
+  "voice": "elena"
  },
  {
   "at": 224.5,
   "en": "I don't suppose you've seen, I mean felt, / them have you?",
   "mk": "Не сте ги виделе, мислам, почувствувале, нели?",
-  "emotion": "neutral"
+  "emotion": "neutral",
+  "who": "dashi",
+  "voice": "elena"
  },
  {
   "at": 227.833,
   "en": "Hmm, well, I have never met your friends,",
   "mk": "Хм, па, никогаш не сум ги сретнал вашите пријатели,",
-  "emotion": "neutral"
+  "emotion": "neutral",
+  "who": "fish",
+  "voice": "petar"
  },
  {
   "at": 231.125,
   "en": "but I did feel something funny / from down there.",
   "mk": "ама почувствував нешто чудно таму долу.",
-  "emotion": "neutral"
+  "emotion": "neutral",
+  "who": "fish",
+  "voice": "petar"
  },
  {
   "at": 235.25,
   "en": "But you don't want to go in there.",
   "mk": "Ама таму не сакате да влезете.",
-  "emotion": "neutral"
+  "emotion": "neutral",
+  "who": "fish",
+  "voice": "petar"
+ },
+ {
+  "at": 237.916,
+  "en": "Why not?",
+  "who": "kwazii",
+  "voice": "marko"
  }
 ]
