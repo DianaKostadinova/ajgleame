@@ -38,8 +38,8 @@
         </div>
         <p class="note" data-i18n="hero.note">The YouTube demo runs right here in the browser, with nothing to install.</p>
       </div>
-      <div class="bubble-demo" aria-hidden="true">
-        <div class="screen">
+      <div class="bubble-demo">
+        <div class="screen" aria-hidden="true">
           <div class="ht-scene">
             <span class="ht-window"><i></i><i></i><i></i><i></i></span>
             <span class="ht-lamp"><i></i></span>
@@ -50,11 +50,20 @@
           <div class="sub">We were on a break!</div>
         </div>
         <div class="says">
-          <div class="en" data-i18n="bubble.en">🔇 original, muted: "We were on a break!"</div>
-          <div class="mk">🔊 „Бевме на пауза!“</div>
+          <div class="en" aria-hidden="true" data-i18n="bubble.en">🔇 original, muted: "We were on a break!"</div>
+          <div class="mk"><button type="button" class="hear" id="hear" data-i18n-title="bubble.hear" title="Play the Macedonian line">🔊</button> „Бевме на пауза!“</div>
         </div>
       </div>
     </div>
+    <script>
+      // The hero's speaker: the Macedonian line as our server voiced it (sounds/hero-marko.wav).
+      (function () {
+        const b = document.getElementById("hear"), a = new Audio("sounds/hero-marko.wav");
+        b.addEventListener("click", () => { a.currentTime = 0; a.play(); });
+        a.addEventListener("play", () => b.classList.add("playing"));
+        a.addEventListener("ended", () => b.classList.remove("playing"));
+      })();
+    </script>
 
     <section id="how">
       <h2 data-i18n="how.h2">How it works</h2>
