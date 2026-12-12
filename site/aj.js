@@ -74,7 +74,7 @@
     }
   }
 
-  /** EN | MK in the header; a click stores the choice and reloads. */
+  /** EN | MK at the right end of the header, after the server status; a click stores the choice and reloads. */
   function languageSwitch() {
     const nav = document.querySelector(".top nav");
     if (!nav) return;
@@ -95,7 +95,7 @@
       });
       box.append(b);
     }
-    nav.prepend(box);
+    nav.append(box);
   }
 
   /** url with ?key= added (relative urls stay relative). */
