@@ -146,30 +146,27 @@ footer p { margin: 4px 0; }
 .howto { max-width: 640px; margin: 8px auto 0; }
 .ht-player { position: relative; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: #000; box-shadow: 0 14px 40px rgba(0, 0, 0, .35); font-family: system-ui, sans-serif; }
 .ht-player > * { animation: var(--t) infinite both; }
-/* the cartoon: an underwater scene that moves on its own clock */
-.ht-scene { position: absolute; inset: 0; background: linear-gradient(#2a9fd8, #0d5e9e 60%, #083f72); overflow: hidden; animation: none !important; }
+/* the episode: a living room with a big couch, a lamp and two steaming mugs */
+.ht-scene { position: absolute; inset: 0; background: linear-gradient(#7b5ea7, #6a4f96); overflow: hidden; animation: none !important; }
 .ht-scene * { position: absolute; }
-.ht-ray { left: 18%; top: -10%; width: 14%; height: 90%; background: linear-gradient(rgba(255, 255, 255, .25), transparent); transform: skewX(-18deg); animation: ht-sway 6s ease-in-out infinite alternate; }
-.ht-ray.r2 { left: 55%; width: 9%; animation-delay: -3s; }
-.ht-sand { left: -5%; right: -5%; bottom: -12%; height: 30%; border-radius: 50% 50% 0 0; background: #e9c97a; }
-.ht-weed { bottom: 10%; left: 8%; width: 10px; height: 26%; border-radius: 10px; background: #2fae63; transform-origin: bottom; animation: ht-weed 3s ease-in-out infinite alternate; }
-.ht-weed.w2 { left: 12%; height: 18%; animation-delay: -1s; }
-.ht-weed.w3 { left: 86%; height: 30%; animation-delay: -2s; }
-.ht-sub-boat { left: 34%; top: 30%; width: 32%; height: 26%; border-radius: 50%; background: #ffd23f; box-shadow: inset -10px -8px 0 rgba(0, 0, 0, .12); animation: ht-bob 3.2s ease-in-out infinite alternate; }
-.ht-sub-boat i { left: 58%; top: 26%; width: 22%; height: 44%; border-radius: 50%; background: #bfe8ff; border: 4px solid #e0a800; }
-.ht-sub-boat b { left: 30%; top: -26%; width: 12%; height: 34%; border-radius: 4px 4px 0 0; background: #e0a800; }
-.ht-fish { font-size: 22px; top: 22%; left: -10%; animation: ht-swim 9s linear infinite; }
-.ht-fish.f2 { top: 62%; font-size: 18px; animation-duration: 12s; animation-delay: -5s; }
-.ht-fish.f3 { top: 46%; font-size: 16px; animation-duration: 15s; animation-delay: -9s; }
-.ht-bubble { width: 8px; height: 8px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .7); left: 70%; bottom: -5%; animation: ht-rise 5s linear infinite; }
-.ht-bubble.b2 { left: 74%; width: 6px; height: 6px; animation-delay: -1.5s; }
-.ht-bubble.b3 { left: 28%; animation-delay: -3s; animation-duration: 6s; }
-.ht-bubble.b4 { left: 31%; width: 5px; height: 5px; animation-delay: -4s; }
-@keyframes ht-sway { to { transform: skewX(-10deg) translateX(10px); } }
-@keyframes ht-weed { from { transform: rotate(-8deg); } to { transform: rotate(8deg); } }
-@keyframes ht-bob { from { transform: translateY(-4px) rotate(-2deg); } to { transform: translateY(5px) rotate(2deg); } }
-@keyframes ht-swim { from { transform: translateX(0) scaleX(-1); } to { transform: translateX(800px) scaleX(-1); } }
-@keyframes ht-rise { from { transform: translateY(0); opacity: 1; } to { transform: translateY(-260px); opacity: 0; } }
+.ht-window { left: 8%; top: 12%; width: 22%; height: 38%; background: linear-gradient(#ffcf8a, #ff9f6e); border: 6px solid #f4ead7; border-radius: 4px; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 0; box-sizing: border-box; }
+.ht-window i { position: static; border: 2px solid #f4ead7; }
+.ht-lamp { right: 10%; top: 20%; width: 4px; height: 45%; background: #3b2f2f; }
+.ht-lamp i { left: -22px; top: -26px; width: 48px; height: 30px; background: #ffe7a3; clip-path: polygon(20% 0, 80% 0, 100% 100%, 0 100%); box-shadow: 0 30px 60px 20px rgba(255, 220, 140, .35); animation: ht-glow 4s ease-in-out infinite alternate; }
+.ht-floor { left: 0; right: 0; bottom: 0; height: 22%; background: #a4693f; }
+.ht-couch { left: 30%; bottom: 18%; width: 44%; height: 34%; }
+.ht-couch .back { left: 6%; right: 6%; top: 0; height: 60%; background: #e07b39; border-radius: 14px 14px 4px 4px; }
+.ht-couch .seat { left: 4%; right: 4%; top: 48%; height: 30%; background: #f08c47; border-radius: 8px; }
+.ht-couch .arm { top: 30%; width: 12%; height: 60%; background: #d06d2e; border-radius: 12px; }
+.ht-couch .arm.l { left: 0; } .ht-couch .arm.r { right: 0; }
+.ht-couch .pillow { left: 18%; top: 22%; width: 16%; height: 30%; background: #ffd23f; border-radius: 8px; transform: rotate(-8deg); }
+.ht-table { left: 40%; bottom: 6%; width: 24%; height: 12%; background: #5a3a22; border-radius: 6px; }
+.ht-table .mug { left: 20%; top: -60%; width: 14%; height: 60%; background: #fff; border-radius: 0 0 6px 6px; }
+.ht-table .mug.m2 { left: 60%; background: #ffd23f; }
+.ht-table .steam { left: 22%; top: -140%; width: 6px; height: 14px; border-radius: 50%; background: rgba(255, 255, 255, .6); animation: ht-steam 2.4s ease-in infinite; }
+.ht-table .steam.s2 { left: 63%; animation-delay: -1.2s; }
+@keyframes ht-glow { from { opacity: .85; } to { opacity: 1; } }
+@keyframes ht-steam { from { transform: translateY(0) scale(1); opacity: .8; } to { transform: translateY(-22px) scale(1.6); opacity: 0; } }
 /* the streaming player's own chrome */
 .ht-back { position: absolute; left: 12px; top: 8px; color: #fff; font-size: 22px; text-shadow: 0 1px 3px rgba(0, 0, 0, .5); animation: none; }
 .ht-controls { position: absolute; left: 0; right: 0; bottom: 0; padding: 26px 12px 8px; background: linear-gradient(transparent, rgba(0, 0, 0, .8)); color: #fff; animation: none; }
