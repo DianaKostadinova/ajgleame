@@ -15,7 +15,11 @@
   const log = (...a) => console.log("[AJgleame]", ...a);
 
   // ---------- plumbing ----------
+  // After the extension is reloaded or updated, this old copy stays in open tabs but can no
+  // longer reach it: every chrome.* call throws "Extension context invalidated". Stop quietly.
+  const alive = () => { try { return !!chrome.runtime.id; } catch (e) { return false; } };
   function bg(msg) {
+    if (!alive()) return Promise.reject(new Error("extension was reloaded"));
     return chrome.runtime.sendMessage(msg).then((r) => {
       if (!r || !r.ok) throw new Error((r && r.error) || "no response from extension");
       return r.data;
@@ -316,6 +320,7 @@
 
   // ---------- the 100 ms loop ----------
   function tick() {
+    if (!alive()) return shutdown();
     if (titleId() !== S.title) { resetTitle(); kick(); }
     renderButton();
     if (!S.enabled || !S.session || !S.cues) return;
@@ -408,7 +413,7 @@
       btn.addEventListener("click", (e) => {
         e.stopPropagation(); e.preventDefault();
         audio(); // user gesture: unlocks audio
-        chrome.storage.local.set({ enabled: !S.enabled });
+        if (alive()) chrome.storage.local.set({ enabled: !S.enabled });
       });
     }
     if (box && btn.parentElement !== box) {
@@ -457,5 +462,12 @@
   });
 
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-  setInterval(tick, TICK_MS);
+  const timer = setInterval(tick, TICK_MS);
+  function shutdown() {
+    clearInterval(timer);
+    S.gen++;
+    stopClip();
+    if (btn) btn.remove();
+    window.__ajContent = false; // the new copy, if injected, may take over
+  }
 })();
