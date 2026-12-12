@@ -1,0 +1,268 @@
+"""Dubbing one line, the on-disk cache, and the background queue.
+
+One line:  prep.translation_messages -> translator -> prep.parse_translation
+           -> prep.speakable + prep.reference_clip -> voice -> fit.decide_fit (speed up if long)
+
+Cache (one JSON file per key under <cache>/<engine>/):
+    tr/     translator answer, keyed by the exact chat messages and the model
+    takes/  voiced take {wav, seconds}, keyed by (speakable text, voice, emotion, ref clip, speed)
+Keys include the prompt and the clip, so a prompt change in server/prep re-translates by itself.
+A second session for the same episode finds everything here and is ready at once.
+
+Queue: one worker thread, one line at a time. Order: lines someone is waiting for, then lines
+from the most recent playhead (`?at=`) onward, then every session's lines in cue order.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import logging
+import secrets
+import threading
+import time
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from server import prep
+
+log = logging.getLogger("aj")
+
+try:
+    from dubbing.stages.fit import FitAction, decide_fit
+except ImportError:  # fake mode without dubbing-studio: same rule as dubbing/stages/fit.py
+    from enum import Enum
+
+    class FitAction(str, Enum):
+        ok = "ok"
+        stretch = "stretch"
+        shorten = "shorten"
+
+    @dataclass(frozen=True)
+    class _Fit:
+        action: FitAction
+        tempo: float
+
+    def decide_fit(take_seconds: float, slot_seconds: float, max_stretch: float) -> _Fit:
+        if slot_seconds <= 0:
+            return _Fit(FitAction.shorten, 1.0)
+        ratio = take_seconds / slot_seconds
+        if ratio <= 1.0:
+            return _Fit(FitAction.ok, 1.0)
+        if ratio <= 1.0 + max_stretch:
+            return _Fit(FitAction.stretch, round(ratio, 3))
+        return _Fit(FitAction.shorten, 1.0)
+
+EMOTIONS = ("neutral", "happy", "angry", "sad", "scared", "whisper")
+CONTEXT = 2        # neighbouring lines the translator sees on each side
+SLOT_EXTRA = 0.6    # a line may run this far past its cue end when the next line starts later
+FOCUS_TTL = 600     # seconds a playhead position keeps its session at the front
+
+
+def _key(*parts: object) -> str:
+    return hashlib.sha1(json.dumps(parts, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
+
+
+class NotCached(Exception):
+    pass
+
+
+class Dubber:
+    def __init__(self, engine, cache_dir: Path) -> None:
+        self.engine = engine
+        self.root = cache_dir / engine.name
+        (self.root / "tr").mkdir(parents=True, exist_ok=True)
+        (self.root / "takes").mkdir(parents=True, exist_ok=True)
+
+    # --- cache ---------------------------------------------------------------------------
+    def _get(self, kind: str, key: str) -> dict | None:
+        path = self.root / kind / f"{key}.json"
+        try:
+            value = json.loads(path.read_text(encoding="utf-8"))
+        except (FileNotFoundError, ValueError):
+            return None
+        if kind == "takes" and not Path(value["wav"]).is_file():
+            return None
+        return value
+
+    def _put(self, kind: str, key: str, value: dict) -> None:
+        path = self.root / kind / f"{key}.json"
+        tmp = path.with_suffix(f".{secrets.token_hex(3)}.tmp")
+        tmp.write_text(json.dumps(value, ensure_ascii=False), encoding="utf-8")
+        tmp.replace(path)
+
+    # --- one line --------------------------------------------------------------------------
+    def raw_translation(self, messages: list[dict], compute: bool = True) -> str:
+        key = _key(getattr(self.engine, "model_id", self.engine.name), messages)
+        hit = self._get("tr", key)
+        if hit is not None:
+            return hit["raw"]
+        if not compute:
+            raise NotCached
+        with self.engine.lock:
+            raw = self.engine.translate_raw(messages)
+        self._put("tr", key, {"raw": raw})
+        return raw
+
+    def take(self, text: str, voice: str, emotion: str, ref: str | None, speed: float,
+             compute: bool = True) -> dict:
+        key = _key(getattr(self.engine, "tts_id", self.engine.name), text, voice, emotion, ref, round(speed, 3))
+        hit = self._get("takes", key)
+        if hit is not None:
+            return hit
+        if not compute:
+            raise NotCached
+        with self.engine.lock:
+            wav, seconds = self.engine.synthesize(text, ref, speed)
+        value = {"wav": str(wav), "seconds": round(float(seconds), 3), "speed": speed}
+        self._put("takes", key, value)
+        return value
+
+    def dub(self, line: str, before: list[str], after: list[str], slot: float, voice: str,
+            compute: bool = True) -> dict:
+        """{text, emotion, seconds, wav (path)}. With compute=False, raises NotCached unless
+        every step is already on disk."""
+        raw = self.raw_translation(prep.translation_messages(line, before, after), compute)
+        try:
+            text, emotion = prep.parse_translation(raw)
+        except Exception:  # noqa: BLE001 - a prep bug must not stop the dub
+            log.exception("parse_translation failed on %r", raw)
+            text, emotion = raw.strip().splitlines()[0] if raw.strip() else "", "neutral"
+        if emotion not in EMOTIONS:
+            emotion = "neutral"
+        if not text.strip():
+            return {"text": "", "emotion": emotion, "seconds": 0.0, "wav": None}
+        spoken = prep.speakable(text)
+        ref = prep.reference_clip(voice, emotion)
+        take = self.take(spoken, voice, emotion, ref, 1.0, compute)
+        fit = decide_fit(take["seconds"], slot, self.engine.max_stretch)
+        if fit.action != FitAction.ok:
+            speed = fit.tempo if fit.action == FitAction.stretch else 1.0 + self.engine.max_stretch
+            take = self.take(spoken, voice, emotion, ref, speed, compute)
+        return {"text": text, "emotion": emotion, "seconds": take["seconds"], "wav": take["wav"]}
+
+
+@dataclass
+class Session:
+    id: str
+    voice: str
+    cues: list[dict]
+    created: float = field(default_factory=time.time)
+    results: dict[str, dict] = field(default_factory=dict)
+    errors: dict[str, str] = field(default_factory=dict)
+    running: set[str] = field(default_factory=set)
+    waiting: dict[str, float] = field(default_factory=dict)  # cue id -> since when
+    focus: float | None = None
+    focus_at: float = 0.0
+
+    def __post_init__(self) -> None:
+        self.index = {c["id"]: i for i, c in enumerate(self.cues)}
+
+    def context(self, i: int) -> tuple[list[str], list[str], float]:
+        cue = self.cues[i]
+        before = [c["text"] for c in self.cues[max(0, i - CONTEXT):i]]
+        after = [c["text"] for c in self.cues[i + 1:i + 1 + CONTEXT]]
+        slot = cue["end"] - cue["start"]
+        if i + 1 < len(self.cues):
+            slot = max(slot, min(self.cues[i + 1]["start"] - 0.05, cue["end"] + SLOT_EXTRA) - cue["start"])
+        else:
+            slot += SLOT_EXTRA
+        return before, after, slot
+
+    def pending(self, cue_id: str) -> bool:
+        return cue_id not in self.results and cue_id not in self.errors and cue_id not in self.running
+
+    @property
+    def done(self) -> int:
+        return len(self.results) + len(self.errors)
+
+
+class Queue:
+    """Sessions and the one GPU worker."""
+
+    def __init__(self, dubber: Dubber, ready: threading.Event) -> None:
+        self.dubber = dubber
+        self.ready = ready
+        self.sessions: dict[str, Session] = {}
+        self.cond = threading.Condition()
+        threading.Thread(target=self._work, name="gpu-worker", daemon=True).start()
+
+    def add(self, voice: str, cues: list[dict]) -> Session:
+        s = Session(id="s_" + secrets.token_hex(4), voice=voice, cues=cues)
+        for i, cue in enumerate(cues):  # whatever is on disk already is ready right away
+            before, after, slot = s.context(i)
+            try:
+                s.results[cue["id"]] = self.dubber.dub(cue["text"], before, after, slot, voice, compute=False)
+            except NotCached:
+                pass
+            except Exception:  # noqa: BLE001 - a bad cache entry: dub it again
+                log.exception("cache lookup failed for %s", cue["id"])
+        with self.cond:
+            self.sessions[s.id] = s
+            self.cond.notify_all()
+        log.info("session %s: %d cues, %d cached", s.id, len(cues), len(s.results))
+        return s
+
+    def touch(self, s: Session, cue_id: str | None, at: float | None) -> None:
+        with self.cond:
+            if at is not None:
+                s.focus, s.focus_at = at, time.time()
+            if cue_id is not None and s.pending(cue_id):
+                s.waiting.setdefault(cue_id, time.time())
+            self.cond.notify_all()
+
+    def release(self, s: Session, cue_id: str) -> None:
+        with self.cond:
+            s.waiting.pop(cue_id, None)
+
+    def _next(self) -> tuple[Session, int] | None:
+        # 1. a line someone is waiting for (longest wait first)
+        best = None
+        for s in self.sessions.values():
+            for cid, since in s.waiting.items():
+                if s.pending(cid) and (best is None or since < best[0]):
+                    best = (since, s, s.index[cid])
+        if best:
+            return best[1], best[2]
+        # 2. from the latest playhead onward
+        now = time.time()
+        focused = sorted((s for s in self.sessions.values()
+                          if s.focus is not None and now - s.focus_at < FOCUS_TTL),
+                         key=lambda s: -s.focus_at)
+        for s in focused:
+            for i, c in enumerate(s.cues):
+                if c["end"] >= s.focus - 0.5 and s.pending(c["id"]):
+                    return s, i
+        # 3. everything else, oldest session first, in cue order
+        for s in sorted(self.sessions.values(), key=lambda s: s.created):
+            for i, c in enumerate(s.cues):
+                if s.pending(c["id"]):
+                    return s, i
+        return None
+
+    def _work(self) -> None:
+        self.ready.wait()
+        while True:
+            with self.cond:
+                job = self._next()
+                while job is None:
+                    self.cond.wait()
+                    job = self._next()
+                s, i = job
+                cue = s.cues[i]
+                s.running.add(cue["id"])
+            before, after, slot = s.context(i)
+            try:
+                result = self.dubber.dub(cue["text"], before, after, slot, s.voice)
+                error = None
+            except Exception as e:  # noqa: BLE001 - one bad line must not stop the episode
+                log.exception("dubbing %s/%s failed", s.id, cue["id"])
+                result, error = None, f"{type(e).__name__}: {e}"
+            with self.cond:
+                s.running.discard(cue["id"])
+                if error is None:
+                    s.results[cue["id"]] = result
+                else:
+                    s.errors[cue["id"]] = error
+                s.waiting.pop(cue["id"], None)
+                self.cond.notify_all()
