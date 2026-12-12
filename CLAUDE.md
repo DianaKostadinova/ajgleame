@@ -57,4 +57,4 @@ Emotions: neutral, happy, angry, sad, scared, whisper.
 
 ## Installing the extension tonight
 
-There is no Chrome Web Store listing yet (review takes days). Download `extension.zip` from the website, unzip it, open `chrome://extensions`, turn on Developer mode, click "Load unpacked" and pick the folder. Then paste the server link and the demo key into the extension's popup.
+There is no Chrome Web Store listing yet (review takes days). Download `extension.zip` from the website, unzip it, open `chrome://extensions`, turn on Developer mode, click "Load unpacked" and pick the folder. Nothing to type: Diana's deploy script starts the tunnel first, then writes `extension/config.json` (`{"server": "<tunnel link>", "key": "<demo key>"}`) into the zip. The popup shows both and can override them. `config.json` is never committed.

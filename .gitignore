@@ -8,3 +8,4 @@ out/
 models/
 *.wav
 *.mp3
+extension/config.json
