@@ -16,6 +16,7 @@
       <nav>
         <a class="hide-sm" href="#how" data-i18n="nav.how">How it works</a>
         <a class="hide-sm" href="#install" data-i18n="nav.install">Install</a>
+        <a class="hide-sm" href="#use" data-i18n="nav.use">How to use it</a>
         <a href="youtube.html" data-i18n="nav.demo">YouTube demo</a>
         <span class="status">Checking server…</span>
       </nav>
@@ -83,6 +84,62 @@
           <li data-i18n="install.5">Open a cartoon on Netflix or YouTube with English subtitles available. AJgleame starts dubbing it in Macedonian.</li>
         </ol>
       </div>
+    </section>
+
+    <section id="use">
+      <h2 data-i18n="use.h2">How to use it</h2>
+      <p class="lead" data-i18n="use.lead">Once it's installed there's nothing to set up. Open a cartoon, press play and watch the AJ button on the player.</p>
+      <div class="use-cards">
+        <div class="use-card">
+          <h3><span class="n">1</span> <span data-i18n="use.1h">Press play</span></h3>
+          <p data-i18n="use.1p">Open an episode on Netflix, or a YouTube video that has English subtitles. A small AJ button appears in the top-right corner of the player. The subtitles don't need to be turned on.</p>
+          <div class="use-mock">
+            <div class="mock-player" aria-hidden="true">
+              <span class="mock-sun"></span><span class="mock-hill"></span><span class="mock-hill two"></span>
+              <span class="aj-pill mock-corner">AJ · 🇲🇰 синхронизирано</span>
+              <span class="mock-bar"><i></i></span>
+            </div>
+          </div>
+        </div>
+        <div class="use-card">
+          <h3><span class="n">2</span> <span data-i18n="use.2h">Watch the AJ button</span></h3>
+          <p data-i18n="use.2p">It shows how far the dubbing has got. Click it to turn the Macedonian voice on or off for that video.</p>
+          <div class="use-mock">
+            <ul class="pills">
+              <li><span class="aj-pill">AJ · барам титлови…</span> <span data-i18n="use.s1">finding the subtitles</span></li>
+              <li><span class="aj-pill">AJ · 120/340</span> <span data-i18n="use.s2">lines dubbed so far</span></li>
+              <li><span class="aj-pill">AJ · 🇲🇰 синхронизирано</span> <span data-i18n="use.s3">the whole episode is ready</span></li>
+              <li><span class="aj-pill off">AJ · исклучено</span> <span data-i18n="use.s4">turned off, click to turn on</span></li>
+              <li><span class="aj-pill bad">AJ · ⚠</span> <span data-i18n="use.s5">something is wrong, hover to read why</span></li>
+            </ul>
+          </div>
+        </div>
+        <div class="use-card">
+          <h3><span class="n">3</span> <span data-i18n="use.3h">Pick a voice</span></h3>
+          <p data-i18n="use.3p">Click the AJgleame icon in Chrome's toolbar (it's under the puzzle piece; pin it to keep it in sight) and choose Марко, Петар, Елена or Мила. The server and key are already filled in: leave them as they are.</p>
+          <div class="use-mock">
+            <div class="mock-popup" aria-hidden="true">
+              <div class="mp-head"><b>AJgleame</b><label><input type="checkbox" checked disabled> вклучено</label></div>
+              <div class="mp-label">Сервер</div><div class="mp-field">https://….trycloudflare.com</div>
+              <div class="mp-label">Демо клуч</div><div class="mp-field">••••••••••••</div>
+              <div class="mp-label">Глас</div><div class="mp-field mp-pick">Марко <span>▾</span></div>
+              <div class="mp-buttons"><span>Зачувај</span><span>Стандардно</span></div>
+              <div class="mp-ok">Сервер: модели спремни</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <h3 class="good-h" data-i18n="use.goodH">Good to know</h3>
+      <ul class="good">
+        <li data-i18n="use.g1"><b>Pause and jump freely.</b> Pausing stops the Macedonian line too, and after a jump it carries on from the new spot.</li>
+        <li data-i18n="use.g2">The original sound goes silent while a Macedonian line plays and comes back between lines.</li>
+        <li data-i18n="use.g3">The first viewing is dubbed as you watch, so a few early lines can be missed. On a second viewing every line is there at once.</li>
+        <li data-i18n="use.g4">YouTube ads: the button says „чекам да заврши рекламата“ and starts when the ad ends.</li>
+        <li data-i18n="use.g5">No subtitles found? Open the popup and load a subtitle file (.vtt, .srt, .ttml) by hand.</li>
+        <li data-i18n="use.g6">If the button says „серверот не одговара“, the server is restarting. Keep watching: it picks up by itself.</li>
+        <li data-i18n="use.g7">Chrome on a computer only, for now (not phones or TV apps). Nothing to install? Try the <a href="youtube.html">YouTube demo</a>.</li>
+      </ul>
     </section>
   </main>
 
