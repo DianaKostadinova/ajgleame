@@ -57,6 +57,12 @@ echo "== server"
 box 'bash -s' <<'EOF'
 set -e
 cd /opt/aj
+# Smaller boxes (g6.xlarge: 16 GB RAM) cannot map the translator's 17 GB weights file without swap
+if [ "$(awk '/MemTotal/ {print int($2/1048576)}' /proc/meminfo)" -lt 40 ] && ! swapon --show | grep -q .; then
+  [ -f /swapfile ] || { sudo fallocate -l 32G /swapfile && sudo chmod 600 /swapfile && sudo mkswap /swapfile >/dev/null; }
+  sudo swapon /swapfile && echo "swap: 32 GB on"
+  grep -q '^/swapfile' /etc/fstab || echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab >/dev/null
+fi
 /opt/pytorch/bin/python -c "import fastapi, uvicorn" 2>/dev/null || sudo /opt/pytorch/bin/pip install -q fastapi uvicorn
 pkill -f 'uvicorn server.app:app' 2>/dev/null || true
 for _ in $(seq 1 20); do pgrep -f 'uvicorn server.app:app' >/dev/null || break; sleep 1; done
