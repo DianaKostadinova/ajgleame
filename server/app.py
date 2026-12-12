@@ -113,6 +113,7 @@ class Cue(BaseModel):
     text: str = Field(max_length=2000)
     speaker: str | None = Field(None, max_length=80)
     gender: Literal["m", "f"] | None = None
+    voice: str | None = Field(None, max_length=64)   # this line's voice, chosen by the client
 
 
 class NewSession(BaseModel):

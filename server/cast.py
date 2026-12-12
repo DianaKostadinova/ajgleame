@@ -7,6 +7,8 @@ Subtitles carry no speaker, so a line can get one from:
     speakers/<source>-<title_id>.json = [{"start", "end", "speaker", "gender"}, ...]; a cue
     takes the speaker it overlaps most
 
+A cue may also name its own voice ({"voice": "elena"}); that wins over everything below.
+
 Casting: each speaker keeps one voice for the whole session. A `cast` map in the session sets
 voices by hand; everyone else gets a voice of their gender, most talkative speakers first, the
 session's own voice going to the main character. Lines with no speaker get the session's voice.
@@ -67,6 +69,8 @@ def assign(cues: list[dict], voices: list[dict], main: str, cast: dict[str, str]
         chosen[speaker] = voice
         used[voice] += 1
     for c in cues:
+        if c.get("voice") in ids:
+            continue  # the client chose this line's voice (e.g. the demo page's pitch learning)
         c["voice"] = chosen.get(c.get("speaker"), main) if c.get("speaker") else main
     return chosen
 
