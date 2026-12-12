@@ -1,7 +1,9 @@
 """Dubbing one line, the on-disk cache, and the background queue.
 
 One line:  prep.translation_messages -> translator -> prep.parse_translation
-           -> prep.speakable + prep.reference_clip -> voice -> fit.decide_fit (speed up if long)
+           -> prep.speakable + prep.reference_clip -> voice -> check (Macedonian Whisper hears it;
+              garbled takes are voiced again) -> fit.decide_fit: speed up a little, or ask the
+              translator once for a shorter line when even that is too long
 
 Cache (one JSON file per key under <cache>/<engine>/):
     tr/     translator answer, keyed by the exact chat messages and the model
@@ -20,6 +22,7 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
+import os
 import secrets
 import threading
 import time
@@ -56,6 +59,8 @@ except ImportError:  # fake mode without dubbing-studio: same rule as dubbing/st
         return _Fit(FitAction.shorten, 1.0)
 
 EMOTIONS = ("neutral", "happy", "angry", "sad", "scared", "whisper")
+TRIES = int(os.environ.get("AJ_TRIES", "3"))          # voicings of a line before taking the best
+MAX_CER = float(os.environ.get("AJ_MAX_CER", "0.2"))  # take check: above this, voice it again
 CONTEXT = 2        # neighbouring lines the translator sees on each side
 SLOT_EXTRA = 0.6    # a line may run this far past its cue end when the next line starts later
 FOCUS_TTL = 600     # seconds a playhead position keeps its session at the front
@@ -137,53 +142,97 @@ class Dubber:
         return self._clips[memo]
 
     def take(self, text: str, voice: str, emotion: str, ref: str | None, speed: float,
-             compute: bool = True) -> dict:
+             compute: bool = True, seed: int = 0, check: bool = False) -> dict:
+        """One voiced take {wav, seconds, speed, seed, cer}. With check, `cer` is how far the
+        Macedonian Whisper's transcript is from the text (None: no checker)."""
         ref, clip_hash = self.clip(ref)
-        key = _key(getattr(self.engine, "tts_id", self.engine.name), text, voice, emotion, clip_hash, round(speed, 3))
+        parts = [getattr(self.engine, "tts_id", self.engine.name), text, voice, emotion, clip_hash, round(speed, 3)]
+        key = _key(*parts, seed) if seed else _key(*parts)
         hit = self._get("takes", key)
-        if hit is not None:
+        if hit is not None and (not check or "cer" in hit):
             return hit
         if not compute:
             raise NotCached
-        with self.engine.lock:
-            wav, seconds = self.engine.synthesize(text, ref, speed)
-        value = {"wav": str(wav), "seconds": round(float(seconds), 3), "speed": speed}
-        self._put("takes", key, value)
-        return value
+        if hit is None:
+            with self.engine.lock:
+                wav, seconds = self.engine.synthesize(text, ref, speed, seed)
+            hit = {"wav": str(wav), "seconds": round(float(seconds), 3), "speed": speed, "seed": seed}
+        if check:
+            with self.engine.lock:
+                cer = self.engine.check(Path(hit["wav"]), text)
+            hit["cer"] = None if cer is None else round(float(cer), 4)
+        self._put("takes", key, hit)
+        return hit
+
+    def voiced(self, text: str, voice: str, emotion: str, ref: str | None, compute: bool) -> dict | None:
+        """The best checked take of a line at normal speed, or None when OmniVoice cannot voice it.
+        A take the check hears as garbled (cer > MAX_CER) is voiced again with another seed, up to
+        TRIES times; the plain text (no stress marks) is the last resort."""
+        best = None
+        for spoken in dict.fromkeys([prep.speakable(text), text]):
+            for seed in range(TRIES):
+                try:
+                    t = self.take(spoken, voice, emotion, ref, 1.0, compute, seed=seed, check=True)
+                except NotCached:
+                    raise
+                except Exception:  # noqa: BLE001 - OmniVoice now and then makes no audio and raises
+                    log.exception("voicing %r (seed %d) failed", spoken, seed)
+                    continue
+                t = {**t, "spoken": spoken}
+                if t.get("cer") is None or t["cer"] <= MAX_CER:
+                    return t
+                if best is None or t["cer"] < best["cer"]:
+                    best = t
+            if best is not None:
+                return best
+        return best
 
     def dub(self, line: str, before: list[str], after: list[str], slot: float, voice: str,
             compute: bool = True) -> dict:
-        """{text, emotion, seconds, wav (path)}. With compute=False, raises NotCached unless
+        """{text, emotion, seconds, wav (path), cer}. With compute=False, raises NotCached unless
         every step is already on disk."""
-        raw = self.raw_translation(prep.translation_messages(line, before, after), compute)
+        messages = prep.translation_messages(line, before, after)
+        raw = self.raw_translation(messages, compute)
+        text, emotion = self._parse(raw)
+        if not text.strip():
+            return {"text": "", "emotion": emotion, "seconds": 0.0, "wav": None}
+        ref = prep.reference_clip(voice, emotion)
+        take = self.voiced(text, voice, emotion, ref, compute)
+        if take is None:
+            return {"text": text, "emotion": emotion, "seconds": 0.0, "wav": None}
+        fit = decide_fit(take["seconds"], slot, self.engine.max_stretch)
+        if fit.action == FitAction.shorten:
+            # too long even spoken faster: ask the translator once for a shorter line
+            words = max(1, int(len(text.split()) * slot / take["seconds"] * 0.9))
+            shorter = messages + [
+                {"role": "assistant", "content": raw},
+                {"role": "user", "content": f"That is too long to say in {slot:.1f} seconds. Give a shorter "
+                                            f"version of the same line, at most {words} words, in the same form."}]
+            text2, _ = self._parse(self.raw_translation(shorter, compute))
+            take2 = self.voiced(text2, voice, emotion, ref, compute) if text2.strip() else None
+            if take2 is not None and take2["seconds"] < take["seconds"]:
+                text, take = text2, take2
+                fit = decide_fit(take["seconds"], slot, self.engine.max_stretch)
+        if fit.action != FitAction.ok:
+            speed = fit.tempo if fit.action == FitAction.stretch else 1.0 + self.engine.max_stretch
+            try:
+                fast = self.take(take["spoken"], voice, emotion, ref, speed, compute, seed=take.get("seed", 0))
+                take = {**fast, "cer": take.get("cer")}
+            except NotCached:
+                raise
+            except Exception:  # noqa: BLE001 - keep the normal-speed take
+                log.exception("voicing %r faster failed", take["spoken"])
+        return {"text": text, "emotion": emotion, "seconds": take["seconds"], "wav": take["wav"],
+                "cer": take.get("cer")}
+
+    def _parse(self, raw: str) -> tuple[str, str]:
         try:
             text, emotion = prep.parse_translation(raw)
         except Exception:  # noqa: BLE001 - a prep bug must not stop the dub
             log.exception("parse_translation failed on %r", raw)
             text, emotion = raw.strip().splitlines()[0] if raw.strip() else "", "neutral"
-        if emotion not in EMOTIONS:
-            emotion = "neutral"
-        if not text.strip():
-            return {"text": "", "emotion": emotion, "seconds": 0.0, "wav": None}
-        ref = prep.reference_clip(voice, emotion)
-        # OmniVoice now and then makes no audio for a line and raises; try the plain text once,
-        # then leave the line silent rather than failing it
-        tries = list(dict.fromkeys([prep.speakable(text), text]))
-        for i, spoken in enumerate(tries):
-            try:
-                take = self.take(spoken, voice, emotion, ref, 1.0, compute)
-                fit = decide_fit(take["seconds"], slot, self.engine.max_stretch)
-                if fit.action != FitAction.ok:
-                    speed = fit.tempo if fit.action == FitAction.stretch else 1.0 + self.engine.max_stretch
-                    take = self.take(spoken, voice, emotion, ref, speed, compute)
-                break
-            except NotCached:
-                raise
-            except Exception:  # noqa: BLE001
-                log.exception("voicing %r failed (try %d of %d)", spoken, i + 1, len(tries))
-        else:
-            return {"text": text, "emotion": emotion, "seconds": 0.0, "wav": None}
-        return {"text": text, "emotion": emotion, "seconds": take["seconds"], "wav": take["wav"]}
+        return text, emotion if emotion in EMOTIONS else "neutral"
+
 
 
 @dataclass

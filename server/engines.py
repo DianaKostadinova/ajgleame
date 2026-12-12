@@ -34,15 +34,21 @@ class FakeEngine:
 
     def translate_raw(self, messages: list[dict]) -> str:
         time.sleep(self.delay)
-        prompt = messages[-1]["content"]
-        line = prompt.split("Line to translate:\n", 1)[-1].split("\n\n", 1)[0] if "Line to translate:" in prompt else prompt
-        return "neutral | " + _cyrillic(line.strip())
+        prompt = next((m["content"] for m in messages if "Line to translate:" in m["content"]),
+                      messages[-1]["content"])
+        words = prompt.split("Line to translate:\n", 1)[-1].split("\n\n", 1)[0].split()
+        if len(messages) > 1:  # asked again for a shorter line
+            words = words[:max(1, len(words) // 2)]
+        return "neutral | " + _cyrillic(" ".join(words))
 
-    def synthesize(self, text: str, ref: str | None, speed: float) -> tuple[Path, float]:
+    def check(self, wav: Path, text: str) -> float | None:
+        return None
+
+    def synthesize(self, text: str, ref: str | None, speed: float, seed: int = 0) -> tuple[Path, float]:
         time.sleep(self.delay)
         words = max(1, len(text.split()))
         seconds = round(max(0.5, 0.33 * words + 0.2) / speed, 3)
-        key = hashlib.sha1(f"{text}|{ref}|{speed}".encode()).hexdigest()[:16]
+        key = hashlib.sha1(f"{text}|{ref}|{speed}|{seed}".encode()).hexdigest()[:16]
         path = self.store / "wav" / f"{key}.wav"
         if not path.exists():
             path.parent.mkdir(parents=True, exist_ok=True)
