@@ -1,16 +1,18 @@
 // The hero card: a short official Friends clip embedded from YouTube (TBS's own channel, the
-// video stays on YouTube), with the first five lines dubbed by our server in Marko's voice.
+// video stays on YouTube), with its first lines dubbed by our server, a voice per character.
 // Only our Macedonian lines and when they start are kept here, not the show's script.
 (function () {
   "use strict";
   const VIDEO = "7dVyEbHRTlU";          // Friends: Chandler Quits His Job (Season 1 Clip) | TBS
   const END = 15.3;                      // stop after the fifth line
+  // Each character keeps one voice: Phoebe in Mila's, Chandler in Marko's.
   const LINES = [
-    { at: 3.57, mk: "Еј, сите, сите, Чендлер доаѓа.", wav: "sounds/friends-1.wav" },
-    { at: 6.14, mk: "Има неверојатна вест.", wav: "sounds/friends-2.wav" },
-    { at: 8.07, mk: "Сите да се однесуваме како, знаете…", wav: "sounds/friends-3.wav" },
-    { at: 10.98, mk: "Еј. Добро, заборави.", wav: "sounds/friends-4.wav" },
-    { at: 13.08, mk: "Но ќе беше навистина добро.", wav: "sounds/friends-5.wav" },
+    { at: 3.57, who: "Фиби", mk: "Еј, сите, сите, Чендлер доаѓа.", wav: "sounds/friends-1.wav" },
+    { at: 6.14, who: "Фиби", mk: "Има неверојатна вест.", wav: "sounds/friends-2.wav" },
+    { at: 8.07, who: "Фиби", mk: "Сите да се однесуваме како, знаете…", wav: "sounds/friends-3.wav" },
+    { at: 10.98, who: "Чендлер", mk: "Еј.", wav: "sounds/friends-4a.wav" },
+    { at: 11.95, who: "Фиби", mk: "Добро, заборави.", wav: "sounds/friends-4b.wav" },
+    { at: 13.2, who: "Фиби", mk: "Но ќе беше навистина добро.", wav: "sounds/friends-5.wav" },
   ];
   const $ = (id) => document.getElementById(id);
   const audio = LINES.map((l) => Object.assign(new Audio(l.wav), { preload: "auto" }));
@@ -25,9 +27,10 @@
 
   function speak(i) {
     const a = audio[i];
+    if (speaking && speaking !== a) speaking.pause();
     speaking = a;
     player.mute();
-    show(LINES[i].mk, true);
+    show(`${LINES[i].who}: ${LINES[i].mk}`, true);
     a.currentTime = 0;
     a.onended = () => { if (speaking === a) { speaking = null; player.unMute(); $("hero-orig").classList.remove("on"); } };
     a.play().catch(() => { player.unMute(); show(AJ.t("Press 🔊 to hear the Macedonian", "Кликни 🔊 за да го слушнеш македонскиот"), false); });
