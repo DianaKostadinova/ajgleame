@@ -485,6 +485,12 @@
       S.cues = msg.cues; S.label = msg.name; S.manual = true;
       kick();
       sendResponse({ ok: true });
+    } else if (msg.type === "status") {
+      // For the popup: what is happening on this tab.
+      sendResponse({
+        ok: true, site: SITE, video: !!titleId(), enabled: S.enabled, label: S.label,
+        status: S.status, bad: !!S.statusBad, serverDown: S.serverDown, progress: S.progress,
+      });
     }
   });
 

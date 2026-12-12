@@ -2,8 +2,13 @@
   "manifest_version": 3,
   "name": "AJgleame",
   "description": "Macedonian dubbing for cartoons on Netflix and YouTube.",
-  "version": "0.1.0",
-  "action": { "default_popup": "popup.html", "default_title": "AJgleame" },
+  "version": "0.2.0",
+  "icons": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png", "128": "icons/icon128.png" },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "AJgleame",
+    "default_icon": { "16": "icons/icon16.png", "32": "icons/icon32.png" }
+  },
   "background": { "service_worker": "background.js" },
   "permissions": ["storage"],
   "host_permissions": [
@@ -21,6 +26,11 @@
       "matches": ["https://www.netflix.com/*", "https://www.youtube.com/*"],
       "js": ["subtitles.js", "content.js"],
       "run_at": "document_start"
+    },
+    {
+      "matches": ["https://*.trycloudflare.com/*", "http://localhost:8000/*"],
+      "js": ["site.js"],
+      "run_at": "document_idle"
     }
   ]
 }

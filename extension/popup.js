@@ -76,4 +76,43 @@ $("file").onchange = async () => {
   }
 };
 
+// What is happening on the open tab, from its content script.
+async function tabStatus() {
+  const box = $("tab");
+  let s = null;
+  try {
+    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    s = await chrome.tabs.sendMessage(tab.id, { type: "status" });
+  } catch (e) { /* no content script here: not Netflix or YouTube */ }
+  let text = "Отвори цртан на Netflix или YouTube што има англиски титлови.", cls = "";
+  if (s && s.ok) {
+    const where = s.site === "netflix" ? "Netflix" : "YouTube";
+    if (!s.video) text = `${where}: пушти видео и AJgleame ќе почне сама.`;
+    else if (!s.enabled) text = `${where}: исклучено. Вклучи погоре.`;
+    else if (s.serverDown) { text = "Серверот не одговара, пробувам повторно…"; cls = "bad"; }
+    else if (s.bad) { text = s.status; cls = "bad"; }
+    else if (s.status) text = `${where}: ${s.status}`;
+    else if (s.progress) {
+      const { done, total } = s.progress;
+      text = done >= total ? `${where}: сите ${total} реплики се синхронизирани.` : `${where}: ${done} од ${total} реплики се готови.`;
+      cls = "ok";
+    }
+  }
+  box.textContent = text;
+  box.className = cls;
+}
+
+// A newer extension on the server: say so, with a link to the website's download.
+send({ type: "newer" }).then(async (v) => {
+  if (!v) return;
+  const c = await send({ type: "config" });
+  const a = document.createElement("a");
+  a.href = c.server + "/?key=" + encodeURIComponent(c.key) + "#install";
+  a.target = "_blank";
+  a.textContent = "симни ја";
+  $("update").append(`Има нова верзија (${v}): `, a, " и замени ја оваа во chrome://extensions.");
+}).catch(() => {});
+
 load().catch((e) => status(e.message, "bad"));
+tabStatus();
+setInterval(tabStatus, 1500);
