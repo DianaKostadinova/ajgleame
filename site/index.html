@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>AJgleame: cartoons dubbed into Macedonian as you watch</title>
+  <title data-i18n="index.title">AJgleame: cartoons dubbed into Macedonian as you watch</title>
   <meta name="description" content="A Chrome extension that dubs cartoons on Netflix and YouTube into Macedonian, line by line, in sync with the video.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
@@ -12,11 +12,11 @@
 <body>
   <header class="top">
     <div class="wrap">
-      <a class="logo" href="./"><img class="mark" src="logo-animated.svg" alt="English words go into a tree and come out as Macedonian" width="144" height="60"><b>AJ<span>gleame</span></b><small>Ај гледаме · let's watch</small></a>
+      <a class="logo" href="./"><img class="mark" src="logo-animated.svg" alt="English words go into a tree and come out as Macedonian" data-i18n-alt="logo.alt" width="144" height="60"><b>AJ<span>gleame</span></b><small>Ај гледаме · let's watch</small></a>
       <nav>
-        <a class="hide-sm" href="#how">How it works</a>
-        <a class="hide-sm" href="#install">Install</a>
-        <a href="youtube.html">YouTube demo</a>
+        <a class="hide-sm" href="#how" data-i18n="nav.how">How it works</a>
+        <a class="hide-sm" href="#install" data-i18n="nav.install">Install</a>
+        <a href="youtube.html" data-i18n="nav.demo">YouTube demo</a>
         <span class="status">Checking server…</span>
       </nav>
     </div>
@@ -25,62 +25,62 @@
   <main class="wrap">
     <div class="hero">
       <div>
-        <h1>Cartoons on Netflix, <em>dubbed into Macedonian</em> as you watch.</h1>
-        <p class="lead">
+        <h1 data-i18n="hero.h1">Cartoons on Netflix, <em>dubbed into Macedonian</em> as you watch.</h1>
+        <p class="lead" data-i18n="hero.lead">
           Most cartoons never get a Macedonian dub, and small kids can't read subtitles yet.
           AJgleame reads the English subtitles the episode already has, translates each line
           and speaks it in a Macedonian voice, in sync, with the original sound turned down.
         </p>
         <div class="actions">
-          <a class="btn" href="youtube.html">▶ Try on YouTube</a>
-          <a class="btn ghost" href="#install">⬇ Get the extension</a>
+          <a class="btn" href="youtube.html" data-i18n="hero.try">▶ Try on YouTube</a>
+          <a class="btn ghost" href="#install" data-i18n="hero.get">⬇ Get the extension</a>
         </div>
-        <p class="note">The YouTube demo runs right here in the browser, with nothing to install.</p>
+        <p class="note" data-i18n="hero.note">The YouTube demo runs right here in the browser, with nothing to install.</p>
       </div>
       <div class="bubble-demo" aria-hidden="true">
         <div class="screen"><div class="sun"></div><div class="sub">Where are you going?</div></div>
         <div class="says">
-          <div class="en">🔉 original, turned down: "Where are you going?"</div>
+          <div class="en" data-i18n="bubble.en">🔉 original, turned down: "Where are you going?"</div>
           <div class="mk">🔊 „Каде одиш?“</div>
         </div>
       </div>
     </div>
 
     <section id="how">
-      <h2>How it works</h2>
+      <h2 data-i18n="how.h2">How it works</h2>
       <div class="steps">
         <div class="step">
           <div class="n">1</div>
-          <h3>Reads the subtitles</h3>
-          <p>The extension takes the English subtitle file Netflix or YouTube already sends for the episode. No video or DRM is touched.</p>
+          <h3 data-i18n="how.1h">Reads the subtitles</h3>
+          <p data-i18n="how.1p">The extension takes the English subtitle file Netflix or YouTube already sends for the episode. No video or DRM is touched.</p>
         </div>
         <div class="step">
           <div class="n">2</div>
-          <h3>Translates for kids</h3>
-          <p>Vezilka's Macedonian Gemma turns each line into short, spoken Macedonian and picks its tone: happy, angry, sad, scared or a whisper.</p>
+          <h3 data-i18n="how.2h">Translates for kids</h3>
+          <p data-i18n="how.2p">Vezilka's Macedonian Gemma turns each line into short, spoken Macedonian and picks its tone: happy, angry, sad, scared or a whisper.</p>
         </div>
         <div class="step">
           <div class="n">3</div>
-          <h3>Speaks it in sync</h3>
-          <p>OmniVoice, trained on Macedonian speech, voices every line, and the extension plays it as the character speaks. A second viewing is instant.</p>
+          <h3 data-i18n="how.3h">Speaks it in sync</h3>
+          <p data-i18n="how.3p">OmniVoice, trained on Macedonian speech, voices every line, and the extension plays it as the character speaks. A second viewing is instant.</p>
         </div>
       </div>
     </section>
 
     <section id="install">
-      <h2>Get the extension</h2>
+      <h2 data-i18n="install.h2">Get the extension</h2>
       <div class="install">
         <div>
-          <p>For Chrome on a computer. There's no Chrome Web Store listing yet (review takes days), so tonight it installs by hand in about a minute.</p>
-          <p><a class="btn" href="/extension.zip" download="ajgleame-extension.zip">⬇ Download extension.zip</a></p>
-          <p class="note">Nothing to type: the extension comes with the server link and demo key already inside.</p>
+          <p data-i18n="install.p">For Chrome on a computer. There's no Chrome Web Store listing yet (review takes days), so tonight it installs by hand in about a minute.</p>
+          <p><a class="btn" href="/extension.zip" download="ajgleame-extension.zip" data-i18n="install.dl">⬇ Download extension.zip</a></p>
+          <p class="note" data-i18n="install.note">Nothing to type: the extension comes with the server link and demo key already inside.</p>
         </div>
         <ol>
-          <li>Download <code>extension.zip</code> and unzip it.</li>
-          <li>Open <code>chrome://extensions</code> in a new tab.</li>
-          <li>Turn on <b>Developer mode</b> (top right).</li>
-          <li>Click <b>Load unpacked</b> and pick the unzipped folder.</li>
-          <li>Open a cartoon on Netflix or YouTube with English subtitles available. AJgleame starts dubbing it in Macedonian.</li>
+          <li data-i18n="install.1">Download <code>extension.zip</code> and unzip it.</li>
+          <li data-i18n="install.2">Open <code>chrome://extensions</code> in a new tab.</li>
+          <li data-i18n="install.3">Turn on <b>Developer mode</b> (top right).</li>
+          <li data-i18n="install.4">Click <b>Load unpacked</b> and pick the unzipped folder.</li>
+          <li data-i18n="install.5">Open a cartoon on Netflix or YouTube with English subtitles available. AJgleame starts dubbing it in Macedonian.</li>
         </ol>
       </div>
     </section>
@@ -88,8 +88,8 @@
 
   <footer>
     <div class="wrap">
-      <p>Built at a hackathon. Translation: <a href="https://huggingface.co/vezilka-ai/mk-gemma-4-e4b-it">vezilka-ai/mk-gemma-4-e4b-it</a>. Voice: <a href="https://huggingface.co/h-gajdov/omnivoice-mk-all-full-lr1e-5">OmniVoice Macedonian</a> (CC-BY-NC, non-commercial prototype).</p>
-      <p>Voices trained on the <a href="https://huggingface.co/vezilka-ai">Vezilka</a> speech dataset (CC-BY-4.0).</p>
+      <p data-i18n="foot.1">Built at a hackathon. Translation: <a href="https://huggingface.co/vezilka-ai/mk-gemma-4-e4b-it">vezilka-ai/mk-gemma-4-e4b-it</a>. Voice: <a href="https://huggingface.co/h-gajdov/omnivoice-mk-all-full-lr1e-5">OmniVoice Macedonian</a> (CC-BY-NC, non-commercial prototype).</p>
+      <p data-i18n="foot.2">Voices trained on the <a href="https://huggingface.co/vezilka-ai">Vezilka</a> speech dataset (CC-BY-4.0).</p>
     </div>
   </footer>
 </body>

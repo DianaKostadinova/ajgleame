@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>AJgleame: YouTube demo</title>
+  <title data-i18n="demo.title">AJgleame: YouTube demo</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
   <script src="aj.js"></script>
@@ -11,9 +11,9 @@
 <body>
   <header class="top">
     <div class="wrap">
-      <a class="logo" href="./"><img class="mark" src="logo-animated.svg" alt="English words go into a tree and come out as Macedonian" width="144" height="60"><b>AJ<span>gleame</span></b><small>Ај гледаме · let's watch</small></a>
+      <a class="logo" href="./"><img class="mark" src="logo-animated.svg" alt="English words go into a tree and come out as Macedonian" data-i18n-alt="logo.alt" width="144" height="60"><b>AJ<span>gleame</span></b><small>Ај гледаме · let's watch</small></a>
       <nav>
-        <a class="hide-sm" href="./#install">Get the extension</a>
+        <a class="hide-sm" href="./#install" data-i18n="nav.get">Get the extension</a>
         <span class="status">Checking server…</span>
       </nav>
     </div>
@@ -21,29 +21,29 @@
 
   <main class="wrap demo">
     <div>
-      <h1 id="title">YouTube demo</h1>
-      <p class="intro">A cartoon with English subtitles, dubbed into Macedonian line by line. Press <b>Start dubbing</b> and turn your sound on.</p>
+      <h1 id="title" data-i18n="nav.demo">YouTube demo</h1>
+      <p class="intro" data-i18n="demo.intro">A cartoon with English subtitles, dubbed into Macedonian line by line. Press <b>Start dubbing</b> and turn your sound on.</p>
       <div class="player"><div id="player"></div></div>
       <div class="dubline" id="dubline" aria-live="polite">
         <div class="mk" id="mk"></div>
-        <div class="en" id="en">The Macedonian line appears here while it plays.</div>
+        <div class="en" id="en" data-i18n="demo.lineHere">The Macedonian line appears here while it plays.</div>
       </div>
       <div class="controls">
-        <button class="btn" id="start" disabled>▶ Start dubbing</button>
-        <label>Voice <select id="voice"></select></label>
-        <button class="btn ghost" id="learn" disabled title="Play the cartoon once with its sound shared, so the demo can tell who speaks each line">🎧 Научи ги гласовите</button>
+        <button class="btn" id="start" disabled data-i18n="demo.start">▶ Start dubbing</button>
+        <label><span data-i18n="demo.voice">Voice</span> <select id="voice"></select></label>
+        <button class="btn ghost" id="learn" disabled title="Play the cartoon once with its sound shared, so the demo can tell who speaks each line" data-i18n-title="demo.learnTip" data-i18n="demo.learn">🎧 Learn the voices</button>
       </div>
       <div class="msg" id="msg"></div>
     </div>
 
     <aside class="side">
       <div class="panel">
-        <h2>Dubbing</h2>
+        <h2 data-i18n="demo.dubbing">Dubbing</h2>
         <div class="bar"><i id="bar"></i></div>
-        <div class="stat" id="stat">Waiting for the video…</div>
+        <div class="stat" id="stat" data-i18n="demo.waiting">Waiting for the video…</div>
       </div>
       <div class="panel">
-        <h2>Cartoons</h2>
+        <h2 data-i18n="demo.cartoons">Cartoons</h2>
         <div class="videos" id="videos"></div>
       </div>
     </aside>

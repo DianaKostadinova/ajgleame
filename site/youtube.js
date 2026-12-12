@@ -87,7 +87,7 @@
     const select = $("voice");
     try {
       const voices = await AJ.api("/voices");
-      if (voiceMap) select.add(new Option("По лик (автоматски)", AUTO));
+      if (voiceMap) select.add(new Option(AJ.t("By character (auto)", "По лик (автоматски)"), AUTO));
       for (const v of voices) select.add(new Option(v.name, v.id));
       // ?voice= wins; then a "voice" a cartoon may name in videos.json; otherwise the server's
       // default, the first in voices/voices.json
@@ -95,7 +95,7 @@
       if (wanted && (voices.some((v) => v.id === wanted) || (wanted === AUTO && voiceMap))) select.value = wanted;
       defaultVoice = voices.length ? voices[0].id : null;
     } catch (e) {
-      select.add(new Option("Default", ""));
+      select.add(new Option(AJ.t("Default", "Основен"), ""));
     }
     select.addEventListener("change", () => startSession());
   }
@@ -128,7 +128,7 @@
     lines.clear(); asked.clear(); inFlight = 0; waitingFor = null; session = null;
     sessions = []; cueSession.clear();
     late = 0; played = 0;
-    $("stat").textContent = "Sending the subtitles…";
+    $("stat").textContent = AJ.t("Sending the subtitles…", "Се праќаат титловите…");
     try {
       const made = await Promise.all([...voiceGroups()].map(async ([voice, group]) => {
         const r = await AJ.api("/sessions", {
@@ -146,8 +146,10 @@
       seek(playerTime());
       watchProgress(token);
     } catch (e) {
-      $("stat").textContent = "Could not start dubbing.";
-      say(e.status === 401 ? "The server needs the demo key: open this page from its ?key= link." : "Server error: " + e.message);
+      $("stat").textContent = AJ.t("Could not start dubbing.", "Синхронизацијата не можеше да почне.");
+      say(e.status === 401
+        ? AJ.t("The server needs the demo key: open this page from its ?key= link.", "На серверот му треба демо клучот: отвори ја страницата од нејзиниот ?key= линк.")
+        : AJ.t("Server error: ", "Грешка на серверот: ") + e.message);
     }
   }
 
@@ -160,10 +162,10 @@
                                           failed: (a.failed || 0) + (b.failed || 0) }));
         const pct = p.total ? Math.round((100 * p.done) / p.total) : 0;
         $("bar").style.width = pct + "%";
-        let text = `${p.done} of ${p.total} lines dubbed`;
-        if (p.failed) text += `, ${p.failed} failed`;
-        if (played) text += ` · ${played} played`;
-        if (late) text += `, ${late} too late`;
+        let text = AJ.t(`${p.done} of ${p.total} lines dubbed`, `${p.done} од ${p.total} реплики готови`);
+        if (p.failed) text += AJ.t(`, ${p.failed} failed`, `, ${p.failed} неуспешни`);
+        if (played) text += AJ.t(` · ${played} played`, ` · ${played} пуштени`);
+        if (late) text += AJ.t(`, ${late} too late`, `, ${late} задоцнети`);
         $("stat").textContent = text;
       } catch (e) {
         if (e.status === 404) { startSession(); return; }   // the server restarted
@@ -274,7 +276,7 @@
   async function toggleDubbing() {
     if (audio.state === "suspended") await audio.resume();
     dubbing = !dubbing;
-    $("start").textContent = dubbing ? "■ Stop dubbing" : "▶ Start dubbing";
+    $("start").textContent = dubbing ? AJ.t("■ Stop dubbing", "■ Запри") : AJ.t("▶ Start dubbing", "▶ Почни синхронизација");
     if (dubbing) {
       seek(playerTime());
       player.playVideo();
@@ -327,17 +329,17 @@
     if (dubbing) await toggleDubbing();
     let stream;
     try {
-      say("In Chrome's window pick this tab and turn on \"Share tab audio\".");
+      say(AJ.t("In Chrome's window pick this tab and turn on \"Share tab audio\".", "Во прозорецот на Chrome избери го ова јазиче и вклучи „Share tab audio“."));
       stream = await navigator.mediaDevices.getDisplayMedia({
         video: true, audio: true, preferCurrentTab: true, selfBrowserSurface: "include", systemAudio: "exclude",
       });
     } catch (e) {
-      say("No sound shared, so nothing was learnt.");
+      say(AJ.t("No sound shared, so nothing was learnt.", "Звукот не е споделен, па ништо не е научено."));
       return;
     }
     stream.getVideoTracks().forEach((t) => t.stop());
     if (!stream.getAudioTracks().length) {
-      say("The tab's sound was not shared: try again and turn on \"Share tab audio\".");
+      say(AJ.t("The tab's sound was not shared: try again and turn on \"Share tab audio\".", "Звукот на јазичето не е споделен: пробај пак и вклучи „Share tab audio“."));
       return;
     }
     const ctx = new AudioContext();
@@ -359,11 +361,11 @@
     src.connect(proc);
     proc.connect(ctx.destination);                   // a ScriptProcessor only runs when connected
     learning = { stream, ctx, frames };
-    $("learn").textContent = "■ Готово";
+    $("learn").textContent = AJ.t("■ Done", "■ Готово");
     player.setVolume(FULL);
     player.seekTo(0, true);
     player.playVideo();
-    say("Listening… let the cartoon play to the end (or press Готово).");
+    say(AJ.t("Listening… let the cartoon play to the end (or press Done).", "Слушам… остави го цртанот до крај (или кликни Готово)."));
   }
 
   function finishLearning() {
@@ -371,7 +373,7 @@
     learning = null;
     stream.getTracks().forEach((t) => t.stop());
     ctx.close();
-    $("learn").textContent = "🎧 Научи ги гласовите";
+    $("learn").textContent = AJ.t("🎧 Learn the voices", "🎧 Научи ги гласовите");
     const map = {}, counts = { marko: 0, elena: 0, mila: 0 };
     for (const c of cues) {
       const hz = frames.filter(([t, f]) => f > 0 && t >= c.start && t <= c.end).map(([, f]) => f).sort((a, b) => a - b);
@@ -382,13 +384,14 @@
       counts[v]++;
     }
     const n = Object.keys(map).length;
-    if (!n) { say("No voices heard: was the cartoon's sound on and shared?"); return; }
+    if (!n) { say(AJ.t("No voices heard: was the cartoon's sound on and shared?", "Не се слушнаа гласови: дали звукот на цртанот беше вклучен и споделен?")); return; }
     localStorage.setItem(learnKey(), JSON.stringify(map));
     voiceMap = map;
     const select = $("voice");
-    if (![...select.options].some((o) => o.value === AUTO)) select.add(new Option("По лик (автоматски)", AUTO), 0);
+    if (![...select.options].some((o) => o.value === AUTO)) select.add(new Option(AJ.t("By character (auto)", "По лик (автоматски)"), AUTO), 0);
     select.value = AUTO;
-    say(`Learnt ${n} of ${cues.length} lines: Марко ${counts.marko}, Елена ${counts.elena}, Мила ${counts.mila}. Press Start dubbing.`);
+    say(AJ.t(`Learnt ${n} of ${cues.length} lines: Marko ${counts.marko}, Elena ${counts.elena}, Mila ${counts.mila}. Press Start dubbing.`,
+              `Научени ${n} од ${cues.length} реплики: Марко ${counts.marko}, Елена ${counts.elena}, Мила ${counts.mila}. Кликни Почни синхронизација.`));
     player.pauseVideo();
     player.seekTo(0, true);
     startSession();
@@ -422,7 +425,7 @@
         },
         onApiChange: hideYouTubeCaptions,   // the captions module loads after onReady
         onStateChange: onState,
-        onError: () => say("YouTube would not play this video here. Pick another cartoon."),
+        onError: () => say(AJ.t("YouTube would not play this video here. Pick another cartoon.", "YouTube не го пушта ова видео тука. Избери друг цртан.")),
       },
     });
   }
@@ -431,7 +434,7 @@
     try {
       videos = await (await fetch(AJ.withKey("videos/videos.json"))).json();
     } catch (e) {
-      $("stat").textContent = "No cartoons yet.";
+      $("stat").textContent = AJ.t("No cartoons yet.", "Уште нема цртани.");
       say("site/videos/videos.json is missing.");
       return;
     }
@@ -447,10 +450,10 @@
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       cues = parseVtt(await res.text());
     } catch (e) {
-      say(`Could not load the subtitles (${video.vtt}).`);
+      say(AJ.t(`Could not load the subtitles (${video.vtt}).`, `Титловите не можеа да се вчитаат (${video.vtt}).`));
       return;
     }
-    if (!cues.length) { say("The subtitle file has no lines."); return; }
+    if (!cues.length) { say(AJ.t("The subtitle file has no lines.", "Фајлот со титлови нема реплики.")); return; }
     audio = new AudioContext();   // starts suspended; the Start click resumes it
     try {
       const res = await fetch(AJ.withKey(`videos/${encodeURIComponent(video.youtube)}.voices.json`));

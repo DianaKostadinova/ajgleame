@@ -28,6 +28,11 @@ img, iframe { max-width: 100%; }
 .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); }
 .logo img { display: block; }
 .logo .mark { width: 144px; height: 60px; }
+.top nav a, .top nav .status { white-space: nowrap; }
+@media (max-width: 1000px) { .logo small { display: none; } }
+.lang { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+.lang button { border: 0; background: transparent; font: inherit; font-size: 13px; font-weight: 700; padding: 4px 10px; color: var(--muted); cursor: pointer; }
+.lang button[aria-pressed="true"] { background: var(--red); color: #fff; }
 .logo b { font-size: 22px; letter-spacing: -0.02em; }
 .logo b span { color: var(--red); }
 .logo small { color: var(--muted); }

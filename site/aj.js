@@ -1,7 +1,102 @@
-// Shared by every page: the demo key from the page's own link, kept on every link and API call.
+// Shared by every page: the demo key from the page's own link, kept on every link and API call,
+// and the page language (Macedonian by default, English one click away in the header).
 (function () {
   "use strict";
   const KEY = new URLSearchParams(location.search).get("key") || "";
+
+  // ---- language --------------------------------------------------------------------------------
+  // The pages are written in English; elements with data-i18n="<key>" (and data-i18n-alt /
+  // data-i18n-title) get the Macedonian below when the language is mk. Scripts use AJ.t(en, mk).
+  // Switching stores the choice and reloads, so everything a script wrote earlier changes too.
+  let LANG = "mk";
+  try { LANG = localStorage.getItem("aj_lang") || "mk"; } catch (e) { /* storage off */ }
+  if (new URLSearchParams(location.search).get("lang") === "en") LANG = "en";
+  if (new URLSearchParams(location.search).get("lang") === "mk") LANG = "mk";
+
+  const MK = {
+    "index.title": "AJgleame: цртани синхронизирани на македонски додека гледате",
+    "demo.title": "AJgleame: демо на YouTube",
+    "logo.alt": "Англиски зборови влегуваат во дрво и излегуваат на македонски",
+    "nav.how": "Како работи",
+    "nav.install": "Инсталирај",
+    "nav.demo": "Демо на YouTube",
+    "nav.get": "Земи ја екстензијата",
+    "hero.h1": "Цртани на Netflix, <em>синхронизирани на македонски</em> додека гледате.",
+    "hero.lead": "Повеќето цртани никогаш не добиваат македонска синхронизација, а малите деца уште не знаат да читаат титлови. AJgleame ги чита англиските титлови што епизодата веќе ги има, ја преведува секоја реплика и ја изговара со македонски глас, синхронизирано, со утишан оригинален звук.",
+    "hero.try": "▶ Пробај на YouTube",
+    "hero.get": "⬇ Земи ја екстензијата",
+    "hero.note": "Демото на YouTube работи тука во прелистувачот, без ништо да инсталирате.",
+    "bubble.en": "🔉 оригиналот, утишан: „Where are you going?“",
+    "how.h2": "Како работи",
+    "how.1h": "Ги чита титловите",
+    "how.1p": "Екстензијата го зема англискиот фајл со титлови што Netflix или YouTube веќе го праќа за епизодата. Видеото и заштитата (DRM) не се допираат.",
+    "how.2h": "Преведува за деца",
+    "how.2p": "Македонската Gemma од Vezilka секоја реплика ја претвора во краток, говорен македонски и го избира тонот: радосно, луто, тажно, исплашено или шепот.",
+    "how.3h": "Ја изговара навреме",
+    "how.3p": "OmniVoice, обучен на македонски говор, ја изговара секоја реплика, а екстензијата ја пушта токму кога зборува ликот. Второто гледање е веднаш.",
+    "install.h2": "Земи ја екстензијата",
+    "install.p": "За Chrome на компјутер. Сè уште ја нема во Chrome Web Store (прегледот трае со денови), па вечерва се инсталира рачно, за околу една минута.",
+    "install.dl": "⬇ Симни extension.zip",
+    "install.note": "Ништо не се пишува: екстензијата веќе ги има внатре линкот до серверот и демо клучот.",
+    "install.1": "Симни го <code>extension.zip</code> и отпакувај го.",
+    "install.2": "Отвори <code>chrome://extensions</code> во ново јазиче.",
+    "install.3": "Вклучи <b>Developer mode</b> (горе десно).",
+    "install.4": "Кликни <b>Load unpacked</b> и избери ја отпакуваната папка.",
+    "install.5": "Отвори цртан на Netflix или YouTube што има англиски титлови. AJgleame почнува да го синхронизира на македонски.",
+    "foot.1": "Направено на хакатон. Превод: <a href=\"https://huggingface.co/vezilka-ai/mk-gemma-4-e4b-it\">vezilka-ai/mk-gemma-4-e4b-it</a>. Глас: <a href=\"https://huggingface.co/h-gajdov/omnivoice-mk-all-full-lr1e-5\">OmniVoice Macedonian</a> (CC-BY-NC, некомерцијален прототип).",
+    "foot.2": "Гласовите се од базата на говор на <a href=\"https://huggingface.co/vezilka-ai\">Vezilka</a> (CC-BY-4.0).",
+    "demo.intro": "Цртан со англиски титлови, синхронизиран на македонски реплика по реплика. Кликни <b>Почни синхронизација</b> и вклучи го звукот.",
+    "demo.lineHere": "Тука се појавува македонската реплика додека се слуша.",
+    "demo.start": "▶ Почни синхронизација",
+    "demo.voice": "Глас",
+    "demo.learn": "🎧 Научи ги гласовите",
+    "demo.learnTip": "Пушти го цртанот еднаш со споделен звук, за демото да знае кој ја кажува секоја реплика",
+    "demo.dubbing": "Синхронизација",
+    "demo.waiting": "Се чека видеото…",
+    "demo.cartoons": "Цртани",
+  };
+
+  /** The English or the Macedonian, by the page language. */
+  function t(en, mk) { return LANG === "mk" && mk ? mk : en; }
+
+  function translatePage() {
+    document.documentElement.lang = LANG;
+    if (LANG !== "mk") return;
+    document.querySelectorAll("[data-i18n]").forEach((el) => {
+      const mk = MK[el.dataset.i18n];
+      if (mk) { if (el.tagName === "TITLE") document.title = mk; else el.innerHTML = mk; }
+    });
+    for (const attr of ["alt", "title"]) {
+      document.querySelectorAll(`[data-i18n-${attr}]`).forEach((el) => {
+        const mk = MK[el.getAttribute(`data-i18n-${attr}`)];
+        if (mk) el.setAttribute(attr, mk);
+      });
+    }
+  }
+
+  /** EN | MK in the header; a click stores the choice and reloads. */
+  function languageSwitch() {
+    const nav = document.querySelector(".top nav");
+    if (!nav) return;
+    const box = document.createElement("span");
+    box.className = "lang";
+    for (const code of ["en", "mk"]) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = code.toUpperCase();
+      b.setAttribute("aria-pressed", String(code === LANG));
+      b.title = code === "en" ? "English" : "Македонски";
+      b.addEventListener("click", () => {
+        if (code === LANG) return;
+        try { localStorage.setItem("aj_lang", code); } catch (e) { /* storage off */ }
+        const u = new URL(location.href);
+        u.searchParams.delete("lang");
+        location.href = u.href;
+      });
+      box.append(b);
+    }
+    nav.prepend(box);
+  }
 
   /** url with ?key= added (relative urls stay relative). */
   function withKey(url) {
@@ -44,18 +139,23 @@
   async function showHealth() {
     const els = document.querySelectorAll(".status");
     if (!els.length) return;
-    let text = "Server offline", cls = "error";
+    let text = t("Server offline", "Серверот не работи"), cls = "error";
     try {
       const h = await api("/health");
-      if (h.models === "ready") { text = h.fake ? "Server ready (fake voices)" : "Server ready"; cls = "ready"; }
-      else if (h.models === "loading") { text = "Models loading…"; cls = "loading"; setTimeout(showHealth, 5000); }
-      else { text = "Models failed to load"; }
+      if (h.models === "ready") {
+        text = h.fake ? t("Server ready (fake voices)", "Серверот е спремен (лажни гласови)") : t("Server ready", "Серверот е спремен");
+        cls = "ready";
+      } else if (h.models === "loading") {
+        text = t("Models loading…", "Моделите се вчитуваат…"); cls = "loading"; setTimeout(showHealth, 5000);
+      } else { text = t("Models failed to load", "Моделите не се вчитаа"); }
     } catch (e) {
-      if (e.status === 401) text = "Open this page with its ?key= link";
+      if (e.status === 401) text = t("Open this page with its ?key= link", "Отвори ја страницата со нејзиниот ?key= линк");
     }
     els.forEach((el) => { el.textContent = text; el.className = "status " + cls; });
   }
 
-  window.AJ = { KEY, withKey, api, keepKeyOnLinks, showHealth };
-  document.addEventListener("DOMContentLoaded", () => { keepKeyOnLinks(); showHealth(); });
+  window.AJ = { KEY, LANG, t, withKey, api, keepKeyOnLinks, showHealth };
+  document.addEventListener("DOMContentLoaded", () => {
+    translatePage(); languageSwitch(); keepKeyOnLinks(); showHealth();
+  });
 })();
