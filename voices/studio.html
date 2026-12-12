@@ -96,6 +96,22 @@ async function mic() {
   return stream;
 }
 
+/** What to do about a microphone that does not open, in words. */
+function micError(e) {
+  if (!navigator.mediaDevices) return "Овој прелистувач не дава микрофон. Отвори ја страницата во Chrome, на http://127.0.0.1:8801/.";
+  switch (e.name) {
+    case "NotAllowedError": case "SecurityError":
+      return "Микрофонот е забранет. Кликни ја иконата лево од адресата → Microphone → Allow, па освежи (F5). " +
+             "Ако е веќе Allow: Windows Settings → Privacy & security → Microphone → вклучи го пристапот и „Let desktop apps access your microphone“.";
+    case "NotFoundError": case "OverconstrainedError":
+      return "Не најдов микрофон. Провери дали слушалките се приклучени и избрани: Windows Settings → System → Sound → Input.";
+    case "NotReadableError": case "AbortError":
+      return "Микрофонот го користи друга програма (Zoom, Teams, Discord…). Затвори ја и пробај пак.";
+    default:
+      return `Нема пристап до микрофонот (${e.name}: ${e.message}).`;
+  }
+}
+
 /** Float32 mono samples -> 16-bit PCM WAV bytes. */
 function wavBytes(samples, rate) {
   const buf = new ArrayBuffer(44 + samples.length * 2), v = new DataView(buf);
@@ -139,7 +155,7 @@ function card([emotion, label, how, line]) {
 
   recB.onclick = async () => {
     if (recorder) { recorder.stop(); return; }
-    try { await mic(); } catch (e) { say("Нема пристап до микрофонот: " + e.message, "err"); return; }
+    try { await mic(); } catch (e) { say(micError(e), "err"); return; }
     const chunks = [];
     recorder = new MediaRecorder(stream);
     recorder.ondataavailable = (e) => chunks.push(e.data);
