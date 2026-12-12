@@ -82,8 +82,8 @@
     try {
       const voices = await AJ.api("/voices");
       for (const v of voices) select.add(new Option(v.name, v.id));
-      // ?voice= wins; otherwise the cartoon's own voice from videos.json (Octonauts' crew is
-      // mostly men, so a man's voice), otherwise the server's default (the first one)
+      // ?voice= wins; then a "voice" a cartoon may name in videos.json; otherwise the server's
+      // default, the first in voices/voices.json
       const wanted = params.get("voice") || video.voice;
       if (wanted && voices.some((v) => v.id === wanted)) select.value = wanted;
     } catch (e) {
