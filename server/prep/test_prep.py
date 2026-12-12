@@ -109,27 +109,43 @@ class CleanCues(unittest.TestCase):
 
 class TranslationMessages(unittest.TestCase):
     def test_shape_and_content(self):
-        msgs = translation_messages("Where are you going?", ["Hi.", "Hello."], ["Home."])
-        self.assertEqual(len(msgs), 1)
-        self.assertEqual(msgs[0]["role"], "user")
-        p = msgs[0]["content"]
-        for word in ("Macedonian", "children", "Hi.", "Home.", "about 4 words", "<tone> | <Macedonian translation>"):
-            self.assertIn(word, p)
+        msgs = translation_messages("Where are you, Peso?", ["Hi.", "Hello."], ["Home."])
+        self.assertEqual([m["role"] for m in msgs[:2]], ["user", "assistant"])
+        self.assertEqual(msgs[-1]["role"], "user")
+        self.assertEqual(len(msgs) % 2, 1)
+        rules, last = msgs[0]["content"], msgs[-1]["content"]
+        for word in ("Macedonian", "children", "<tone> | <Macedonian translation>", 'every "not"'):
+            self.assertIn(word, rules)
         for e in prep.EMOTIONS:
-            self.assertIn(e, p)
+            self.assertIn(e, rules)
+        for word in ("Hi.", "Hello.", "Home.", "about 4 words", "Where are you, Peso?"):
+            self.assertIn(word, last)
+
+    def test_examples_are_turns_not_inline(self):
+        msgs = translation_messages("Run!", [], [])
+        answers = [m["content"] for m in msgs if m["role"] == "assistant"]
+        self.assertTrue(answers)
+        for a in answers:
+            text, emotion = parse_translation(a)
+            self.assertIn(emotion, prep.EMOTIONS)
+            self.assertNotIn(text, msgs[-1]["content"])
 
     def test_fake_mode_can_find_the_line(self):
-        # server/engines.py (fake mode) reads the line from this marker
-        p = translation_messages("Run!", [], [])[0]["content"]
+        # server/engines.py (fake mode) reads the line from this marker in the last message
+        p = translation_messages("Run!", [], [])[-1]["content"]
         self.assertEqual(p.split("Line to translate:\n", 1)[-1].split("\n\n", 1)[0], "Run!")
 
     def test_no_context_sections_when_empty(self):
-        p = translation_messages("Run!", [], [])[0]["content"]
+        p = translation_messages("Run!", [], [])[-1]["content"]
         self.assertNotIn("just before", p)
         self.assertNotIn("just after", p)
 
 
 class ParseTranslation(unittest.TestCase):
+    def test_runaway_letters_are_cut_to_three(self):
+        self.assertEqual(parse_translation("scared | А? Аааааааааааааааа!"), ("А? Ааа!", "scared"))
+        self.assertEqual(parse_translation("happy | Јупиии!")[0], "Јупиии!")
+
     def check(self, raw, text, emotion):
         self.assertEqual(parse_translation(raw), (text, emotion))
 

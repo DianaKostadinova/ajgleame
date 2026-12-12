@@ -102,48 +102,76 @@ def clean_cues(cues: list[dict]) -> list[dict]:
 # translation_messages
 
 _EMOTION_HINTS = {
-    "neutral": "calm, ordinary talk",
-    "happy": "cheerful, excited, laughing",
-    "angry": "shouting, annoyed, cross",
+    "neutral": "ordinary talk, questions, statements. Most lines are neutral",
+    "happy": "clearly cheerful: cheering, laughing, excited good news",
+    "angry": "shouting at someone, annoyed, cross",
     "sad": "upset, crying, disappointed",
-    "scared": "afraid, nervous, panicking",
-    "whisper": "a secret or very quiet line",
+    "scared": "afraid, panicking, a scream, a warning shout like \"Look out!\"",
+    "whisper": "a secret or a very quiet line",
 }
 
+# Few-shot examples, sent as earlier turns of the chat (inline examples got copied into answers
+# for short lines). Chosen so none is likely to match a real line word for word.
 _EXAMPLES = (
     ("Where are you going?", "neutral | Каде одиш?"),
-    ("Yay! We won! We actually won!", "happy | Јупи! Победивме! Навистина победивме!"),
+    ("That's not a rock, it's a turtle.", "neutral | Тоа не е камен, тоа е желка."),
+    ("Yay, we did it!", "happy | Јупи, успеавме!"),
     ("Get back here right now!", "angry | Веднаш врати се тука!"),
+    ("Aaaah!", "scared | Аааа!"),
+    ("Huh?", "neutral | А?"),
+    ("Well, I guess we'll just have to go home then.", "neutral | Тогаш ќе одиме дома."),
+    ("Watch your step!", "scared | Внимавај каде газиш!"),
+    ("I lost my balloon...", "sad | Го изгубив балонот..."),
     ("Shh, don't wake the dragon.", "whisper | Шшш, не го будите змејот."),
 )
 
+_RULES = """You write the Macedonian dub of a children's cartoon. For each line of English dialogue, \
+answer with the line in natural, spoken Macedonian, the way a voice actor would say it to kids: \
+simple everyday words, Cyrillic script.
+
+Rules:
+- Translate only the line under "Line to translate", never the context lines, and take no \
+names or facts from them. Keep its meaning exactly, every "not" included, and add nothing that \
+is not in it.
+- Sounds stay sounds: screams, gasps and noises (Aaargh!, Eeek!, Huh?, Whoa!) become the \
+Macedonian sound (Ааа!, Иии!, А?, Леле!), not words. A stretched sound has at most three letters.
+- A warning or a command stays words: "Look out!" is "Внимавај!", not a sound.
+- It must fit the same time on screen: as short as the English or shorter. Drop filler \
+(well, I guess, just, kind of) before you drop meaning.
+- Names stay as they sound, written in Cyrillic.
+
+Tone, exactly one of:
+{tones}
+Pick a tone other than neutral only when the line clearly shows it.
+
+Answer with exactly one line and nothing else, in the form:
+<tone> | <Macedonian translation>"""
+
+
+def _ask(line: str, context: str = "") -> str:
+    words = len(line.split())
+    return f"{context}Line to translate:\n{line}\n\n(about {words} word{'s' if words != 1 else ''})"
+
 
 def translation_messages(line: str, before: list[str], after: list[str]) -> list[dict]:
-    """Chat messages for the translator: one user message (Gemma folds system prompts into the
-    first user turn anyway). The answer is one line: `<emotion> | <Macedonian translation>`.
-    Keep "Line to translate:\\n<line>\\n\\n" as it is: fake mode reads the line from it."""
-    words = len(line.split())
+    """Chat messages for the translator: the rules, the examples as earlier question-and-answer
+    turns, then the line with its neighbours as context. Gemma folds no system turn, so the rules
+    open the first user turn. The answer is one line: `<emotion> | <Macedonian translation>`.
+    Keep "Line to translate:\\n<line>\\n\\n" in the last message: fake mode reads the line from it."""
     tones = "\n".join(f"- {e}: {h}" for e, h in _EMOTION_HINTS.items())
-    examples = "\n".join(f"English: {en}\nAnswer: {mk}" for en, mk in _EXAMPLES)
+    messages: list[dict] = []
+    for i, (en, mk) in enumerate(_EXAMPLES):
+        ask = _ask(en)
+        if i == 0:
+            ask = _RULES.format(tones=tones) + "\n\n" + ask
+        messages += [{"role": "user", "content": ask}, {"role": "assistant", "content": mk}]
     context = ""
     if before:
         context += "Lines just before (context only, do not translate):\n" + "\n".join(before[-3:]) + "\n\n"
     if after:
         context += "Lines just after (context only, do not translate):\n" + "\n".join(after[:2]) + "\n\n"
-    prompt = (
-        "You write the Macedonian dub of a children's cartoon. Translate one line of English "
-        "dialogue into natural, spoken Macedonian, the way a voice actor would say it to kids: "
-        "simple everyday words, Cyrillic script, no explanations.\n"
-        f"The line must fit the same time on screen, so keep it about as long as the English "
-        f"(about {words} words; shorter is better than longer). Keep names as they sound.\n\n"
-        f"Also pick the tone of the line, exactly one of:\n{tones}\n\n"
-        f"Examples:\n{examples}\n\n"
-        f"{context}"
-        f"Line to translate:\n{line}\n\n"
-        "Answer with exactly one line and nothing else, in the form:\n"
-        "<tone> | <Macedonian translation>"
-    )
-    return [{"role": "user", "content": prompt}]
+    messages.append({"role": "user", "content": _ask(line, context)})
+    return messages
 
 
 # ---------------------------------------------------------------------------------------------
@@ -176,6 +204,9 @@ def _unquote(text: str) -> str:
     if text[-1:] in _QUOTES and not any(q in text[:-1] for q in _QUOTES):
         text = text[:-1]           # a closing quote that never opened
     return text.strip()
+
+
+_RUN = re.compile(r"(\w)\1{3,}", re.I)
 
 
 def parse_translation(raw: str) -> tuple[str, str]:
@@ -216,7 +247,7 @@ def parse_translation(raw: str) -> tuple[str, str]:
             # the tone alone on the first line, the translation on the next
             emotion, text = _emotion(lines[0]), lines[1]
     text = _LABEL.sub("", text.strip())
-    return _unquote(text), emotion
+    return _RUN.sub(lambda m: m.group(0)[:3], _unquote(text)), emotion
 
 
 # ---------------------------------------------------------------------------------------------
