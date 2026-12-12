@@ -165,13 +165,24 @@ class Dubber:
             emotion = "neutral"
         if not text.strip():
             return {"text": "", "emotion": emotion, "seconds": 0.0, "wav": None}
-        spoken = prep.speakable(text)
         ref = prep.reference_clip(voice, emotion)
-        take = self.take(spoken, voice, emotion, ref, 1.0, compute)
-        fit = decide_fit(take["seconds"], slot, self.engine.max_stretch)
-        if fit.action != FitAction.ok:
-            speed = fit.tempo if fit.action == FitAction.stretch else 1.0 + self.engine.max_stretch
-            take = self.take(spoken, voice, emotion, ref, speed, compute)
+        # OmniVoice now and then makes no audio for a line and raises; try the plain text once,
+        # then leave the line silent rather than failing it
+        tries = list(dict.fromkeys([prep.speakable(text), text]))
+        for i, spoken in enumerate(tries):
+            try:
+                take = self.take(spoken, voice, emotion, ref, 1.0, compute)
+                fit = decide_fit(take["seconds"], slot, self.engine.max_stretch)
+                if fit.action != FitAction.ok:
+                    speed = fit.tempo if fit.action == FitAction.stretch else 1.0 + self.engine.max_stretch
+                    take = self.take(spoken, voice, emotion, ref, speed, compute)
+                break
+            except NotCached:
+                raise
+            except Exception:  # noqa: BLE001
+                log.exception("voicing %r failed (try %d of %d)", spoken, i + 1, len(tries))
+        else:
+            return {"text": text, "emotion": emotion, "seconds": 0.0, "wav": None}
         return {"text": text, "emotion": emotion, "seconds": take["seconds"], "wav": take["wav"]}
 
 
