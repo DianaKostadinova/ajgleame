@@ -284,6 +284,17 @@ def debug_translate(body: DebugTranslate) -> dict:
     return {"raw": raw, "parsed": parsed, "messages": messages, "seconds": round(time.time() - t, 2)}
 
 
+@app.get("/extension.json")
+def extension_version():
+    """The extension's version on the server (no key): the installed extension compares it with its
+    own and tells the user when a newer one can be downloaded."""
+    import json
+    manifest = ROOT / "extension" / "manifest.json"
+    if not manifest.is_file():
+        raise HTTPException(404, "no extension on this server")
+    return {"version": json.loads(manifest.read_text(encoding="utf-8"))["version"]}
+
+
 @app.get("/extension.zip", dependencies=[Depends(require_key)])
 def extension_zip():
     path = Path(os.environ.get("AJ_EXTENSION_ZIP") or ROOT / "extension.zip")

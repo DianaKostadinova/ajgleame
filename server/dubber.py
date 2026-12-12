@@ -247,7 +247,8 @@ class Dubber:
             except Exception:  # noqa: BLE001 - keep the normal-speed take
                 log.exception("voicing %r faster failed", take["spoken"])
         wav = _pitched(take["wav"], pitch) if pitch else take["wav"]
-        return {"text": text, "emotion": emotion, "seconds": take["seconds"], "wav": wav,
+        seconds = take["seconds"] / 2 ** (pitch / 12) if wav != take["wav"] else take["seconds"]
+        return {"text": text, "emotion": emotion, "seconds": round(seconds, 3), "wav": wav,
                 "cer": take.get("cer")}
 
     def _parse(self, raw: str) -> tuple[str, str]:
@@ -260,16 +261,19 @@ class Dubber:
 
 
 def _pitched(wav: str, semitones: float) -> str:
-    """A copy of the take a few semitones higher or lower, same length (a child's voice from Mila's,
-    for the hand-cast demo cartoons). Kept next to the take; the take itself is unchanged."""
-    out = Path(wav).with_name(f"{Path(wav).stem}.p{semitones:+g}.wav")
+    """A copy of the take a few semitones higher (a child's voice from Mila's, for the hand-cast demo
+    cartoons), made like a faster-played recording: pitch and voice colour go up together and the
+    line gets a little shorter. No phase vocoder: that smeared speech and sounded under water.
+    Kept next to the take; the take itself is unchanged."""
+    out = Path(wav).with_name(f"{Path(wav).stem}.r{semitones:+g}.wav")
     if out.is_file():
         return str(out)
     try:
         import librosa
         import soundfile as sf
         y, sr = sf.read(wav, dtype="float32")
-        sf.write(out, librosa.effects.pitch_shift(y, sr=sr, n_steps=semitones), sr)
+        factor = 2 ** (semitones / 12)
+        sf.write(out, librosa.resample(y, orig_sr=sr, target_sr=int(round(sr / factor))), sr)
         return str(out)
     except Exception:  # noqa: BLE001 - the plain take is better than no line
         log.exception("pitch shift of %s failed", wav)

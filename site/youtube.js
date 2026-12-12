@@ -21,7 +21,7 @@
   let voiceMap = null, sessions = [];
   const cueSession = new Map();     // cue id -> the session that dubs it
   let audio = null;                 // AudioContext: decodes on load, plays after the Start click
-  let dubbing = false;
+  let dubbing = true;               // on from the start: pressing play on the cartoon is enough
   const lines = new Map();          // cue id -> {text, emotion, buffer} once fetched
   const asked = new Set();          // cue ids requested (or being requested)
   let inFlight = 0;
@@ -291,6 +291,7 @@
   }
 
   function onState(e) {
+    // a click on the cartoon's play button counts as a click on this page too, so the sound may start
     if (e.data === YT.PlayerState.PLAYING) audio.resume();
     else if (e.data === YT.PlayerState.PAUSED || e.data === YT.PlayerState.BUFFERING) audio.suspend();
     else if (e.data === YT.PlayerState.ENDED) { stopLine(); }
@@ -361,6 +362,7 @@
     } catch (e) { voiceMap = null; }
     await loadVoices();
     $("start").addEventListener("click", toggleDubbing);
+    $("start").textContent = AJ.t("■ Stop dubbing", "■ Запри");
     await startSession();
     setInterval(tick, 50);
   }

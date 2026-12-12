@@ -172,9 +172,12 @@ config = json.dumps({"server": os.environ["LINK"], "key": pathlib.Path("/opt/aj/
 tmp = pathlib.Path("/opt/aj/extension.zip.tmp")
 with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as z:
     for f in sorted(src.rglob("*")):
-        if f.is_file() and f.name != "config.json" and "__pycache__" not in f.parts:
-            z.write(f, "ajgleame/" + f.relative_to(src).as_posix())
-    z.writestr("ajgleame/config.json", config)
+        # files at the root of the zip: Windows "Extract all" then gives a folder with manifest.json
+        # in it, the one Chrome's Load unpacked wants (not a folder inside a folder)
+        rel = f.relative_to(src).as_posix()
+        if f.is_file() and rel != "config.json" and "__pycache__" not in f.parts:
+            z.write(f, rel)
+    z.writestr("config.json", config)
 tmp.replace("/opt/aj/extension.zip")
 print(f"extension.zip: {pathlib.Path('/opt/aj/extension.zip').stat().st_size // 1024} KB")
 PY
