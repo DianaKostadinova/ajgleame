@@ -72,6 +72,10 @@ AJ_KEY="$(cat /opt/aj/key)" PYTHONPATH=/opt/aj:/opt/dub/code HF_HOME=/opt/dub/hf
   HF_HUB_ENABLE_HF_TRANSFER=1 AJ_CACHE=/opt/aj/cache AJ_EXTENSION_ZIP=/opt/aj/extension.zip \
   nohup /opt/pytorch/bin/python -m uvicorn server.app:app --host 127.0.0.1 --port 8000 \
   >> /opt/aj/server.log 2>&1 < /dev/null &
+# Read the model weights once, start to end, while the server loads them: with less RAM than the
+# 17 GB translator file, the loader's scattered reads crawl at ~6 MB/s; this runs at disk speed
+nohup sh -c 'for f in /opt/dub/hf/hub/models--*/snapshots/*/*.safetensors; do dd if="$f" of=/dev/null bs=16M 2>/dev/null; done' \
+  > /dev/null 2>&1 < /dev/null &
 for _ in $(seq 1 60); do curl -sf localhost:8000/health >/dev/null && break; sleep 2; done
 curl -sf localhost:8000/health || { echo "server did not start:"; tail -n 40 /opt/aj/server.log; exit 1; }
 echo
