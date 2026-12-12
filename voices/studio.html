@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="mk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AJgleame: студио за гласови</title>
+<style>
+  :root { --red: #d7141a; --ink: #1d1b22; --muted: #5d5a66; --line: #e7e3dc; --paper: #fffaf2; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.5 system-ui, "Segoe UI", sans-serif; color: var(--ink); background: var(--paper); }
+  main { max-width: 900px; margin: 0 auto; padding: 24px 20px 60px; }
+  h1 { margin: 0 0 4px; font-size: 28px; }
+  .lead { color: var(--muted); margin: 0 0 20px; }
+  .who { display: flex; gap: 12px; flex-wrap: wrap; align-items: end; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
+  .who label { display: grid; gap: 4px; font-size: 14px; color: var(--muted); }
+  input, select, textarea { font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+  .tips { font-size: 14px; color: var(--muted); margin: 14px 0 6px; }
+  .tips li { margin: 2px 0; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin-top: 14px; }
+  .card.done { border-color: #1ea446; }
+  .card h2 { margin: 0; font-size: 19px; display: flex; gap: 10px; align-items: baseline; }
+  .card h2 small { font-weight: 400; color: var(--muted); font-size: 14px; }
+  .card .how { color: var(--muted); font-size: 14px; margin: 2px 0 8px; }
+  textarea { width: 100%; min-height: 54px; resize: vertical; font-size: 17px; }
+  .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
+  button { font: inherit; font-weight: 600; padding: 9px 18px; border-radius: 999px; border: 2px solid var(--red); background: var(--red); color: #fff; cursor: pointer; }
+  button.ghost { background: #fff; color: var(--red); }
+  button:disabled { opacity: .4; cursor: default; }
+  button.rec { animation: pulse 1s infinite; }
+  @keyframes pulse { 50% { opacity: .6; } }
+  audio { height: 36px; }
+  .status { font-size: 14px; color: var(--muted); }
+  .status.ok { color: #1a7f3a; font-weight: 600; }
+  .status.err { color: var(--red); }
+  .meter { width: 120px; height: 8px; background: #eee; border-radius: 9px; overflow: hidden; }
+  .meter i { display: block; height: 100%; width: 0; background: var(--red); }
+</style>
+</head>
+<body>
+<main>
+  <h1>🎙 Студио за гласови</h1>
+  <p class="lead">Еден глас е еден човек: истиот човек ги снима сите шест емоции. Секоја снимка трае 5 до 10 секунди и
+    оди директно во <code>voices/</code>.</p>
+
+  <div class="who">
+    <label>Глас (id)
+      <input id="voice" value="ana" pattern="[a-z0-9_-]+" size="10">
+    </label>
+    <label>Име во менито
+      <input id="name" value="Ана" size="14">
+    </label>
+    <label>Брзо
+      <select id="preset">
+        <option value="ana|Ана">Ана (женски)</option>
+        <option value="marko|Марко">Марко (машки)</option>
+      </select>
+    </label>
+    <span class="status" id="mic">Микрофонот уште не е вклучен.</span>
+  </div>
+
+  <ul class="tips">
+    <li>Тивка соба, телефонот и прозорците затворени, 20 до 30 см од микрофонот.</li>
+    <li>Глуми како за цртан филм: малку повеќе од обично. Кажи ги <b>точно</b> зборовите од полето (може да ги смениш пред снимање).</li>
+    <li>Слушни ја снимката пред да ја зачуваш. Може да снимаш колку сакаш пати.</li>
+  </ul>
+
+  <div id="cards"></div>
+</main>
+
+<script>
+"use strict";
+const EMOTIONS = [
+  ["neutral", "мирно", "Обично, пријателски, како да раскажуваш.",
+   "Здраво, јас сум Ана. Денеска ќе одиме во паркот, а потоа ќе си играме со другарите до вечера."],
+  ["happy", "радосно", "Насмеан, возбуден, полн со енергија.",
+   "Јупи! Победивме! Не можам да верувам, ова е најубавиот ден во мојот живот!"],
+  ["angry", "лут", "Налутен, гласно, но без да викаш во микрофонот.",
+   "Доста веќе! Колку пати треба да ти кажам? Веднаш врати ми ја играчката!"],
+  ["sad", "тажно", "Тивко, бавно, како да ти е до плачење.",
+   "Го изгубив моето балонче... Отлета високо на небото и никогаш нема да се врати."],
+  ["scared", "исплашено", "Нервозно, побрзо, со треперлив глас.",
+   "Што беше тоа? Слушна ли? Нешто се движи во темницата... Ајде да бегаме, брзо!"],
+  ["whisper", "шепот", "Вистински шепот, без глас. Малку поблиску до микрофонот.",
+   "Шшш, тивко... Не го будите змејот. Ако поминеме на прсти, нема да нè чуе."],
+];
+
+const $ = (id) => document.getElementById(id);
+let stream = null, saved = {};
+
+async function mic() {
+  if (stream) return stream;
+  stream = await navigator.mediaDevices.getUserMedia({
+    audio: { channelCount: 1, echoCancellation: false, noiseSuppression: true, autoGainControl: false },
+  });
+  $("mic").textContent = "Микрофонот е вклучен.";
+  return stream;
+}
+
+/** Float32 mono samples -> 16-bit PCM WAV bytes. */
+function wavBytes(samples, rate) {
+  const buf = new ArrayBuffer(44 + samples.length * 2), v = new DataView(buf);
+  const str = (o, s) => [...s].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+  str(0, "RIFF"); v.setUint32(4, 36 + samples.length * 2, true); str(8, "WAVE");
+  str(12, "fmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+  str(36, "data"); v.setUint32(40, samples.length * 2, true);
+  for (let i = 0; i < samples.length; i++) {
+    const s = Math.max(-1, Math.min(1, samples[i]));
+    v.setInt16(44 + i * 2, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+  }
+  return new Uint8Array(buf);
+}
+
+function b64(bytes) {
+  let s = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(s);
+}
+
+function card([emotion, label, how, line]) {
+  const el = document.createElement("div");
+  el.className = "card";
+  el.innerHTML = `
+    <h2>${label} <small>${emotion}</small></h2>
+    <div class="how">${how}</div>
+    <textarea>${line}</textarea>
+    <div class="row">
+      <button class="recb">● Снимај</button>
+      <div class="meter"><i></i></div>
+      <audio controls hidden></audio>
+      <button class="ghost save" disabled>Зачувај</button>
+      <span class="status"></span>
+    </div>`;
+  const recB = el.querySelector(".recb"), saveB = el.querySelector(".save"), audio = el.querySelector("audio");
+  const status = el.querySelector(".status"), meter = el.querySelector(".meter i"), text = el.querySelector("textarea");
+  let recorder = null, take = null, started = 0, timer = null;
+
+  function say(msg, cls = "") { status.textContent = msg; status.className = "status " + cls; }
+
+  recB.onclick = async () => {
+    if (recorder) { recorder.stop(); return; }
+    try { await mic(); } catch (e) { say("Нема пристап до микрофонот: " + e.message, "err"); return; }
+    const chunks = [];
+    recorder = new MediaRecorder(stream);
+    recorder.ondataavailable = (e) => chunks.push(e.data);
+    recorder.onstop = async () => {
+      clearInterval(timer); meter.style.width = "0";
+      recB.textContent = "● Снимај повторно"; recB.classList.remove("rec");
+      recorder = null;
+      const blob = new Blob(chunks, { type: chunks[0] && chunks[0].type });
+      const ctx = new AudioContext();
+      try {
+        const audioBuf = await ctx.decodeAudioData(await blob.arrayBuffer());
+        take = wavBytes(audioBuf.getChannelData(0), audioBuf.sampleRate);
+        audio.src = URL.createObjectURL(new Blob([take], { type: "audio/wav" }));
+        audio.hidden = false;
+        saveB.disabled = false;
+        const secs = audioBuf.duration;
+        say(`${secs.toFixed(1)} s. Слушни ја, па зачувај.` + (secs < 4 ? " Малку е кратка." : secs > 12 ? " Малку е долга." : ""));
+      } catch (e) { say("Не успеав да ја прочитам снимката: " + e.message, "err"); }
+      ctx.close();
+    };
+    // a small level meter, so a silent microphone shows up right away
+    const ctx = new AudioContext(), src = ctx.createMediaStreamSource(stream), an = ctx.createAnalyser();
+    src.connect(an);
+    const data = new Uint8Array(an.fftSize);
+    started = Date.now();
+    timer = setInterval(() => {
+      an.getByteTimeDomainData(data);
+      let peak = 0; for (const d of data) peak = Math.max(peak, Math.abs(d - 128));
+      meter.style.width = Math.min(100, peak / 1.28) + "%";
+      say(`Снимам… ${((Date.now() - started) / 1000).toFixed(1)} s`);
+      if (!recorder) ctx.close();
+    }, 100);
+    recorder.start();
+    recB.textContent = "■ Стоп"; recB.classList.add("rec");
+    saveB.disabled = true;
+  };
+
+  saveB.onclick = async () => {
+    if (!take) return;
+    saveB.disabled = true;
+    say("Зачувувам…");
+    try {
+      const res = await fetch("/api/save", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ voice: $("voice").value.trim(), name: $("name").value.trim(), emotion, text: text.value, wav: b64(take) }),
+      });
+      const r = await res.json();
+      if (!res.ok) throw new Error(r.error || res.status);
+      say(`Зачувано ✓ voices/${$("voice").value.trim()}/${emotion}.wav (${r.seconds} s по сечењето тишина)`, "ok");
+      el.classList.add("done");
+    } catch (e) { say("Не се зачува: " + e.message, "err"); saveB.disabled = false; }
+  };
+
+  el.dataset.emotion = emotion;
+  el.show = (savedText) => {
+    el.classList.toggle("done", !!savedText);
+    if (savedText) {
+      text.value = savedText;
+      audio.src = `/clip/${$("voice").value.trim()}/${emotion}.wav?t=${Date.now()}`;
+      audio.hidden = false;
+      say("Веќе е зачувано. Можеш да снимиш нова.", "ok");
+    } else {
+      audio.hidden = true; audio.removeAttribute("src");
+      say("");
+    }
+  };
+  el.defaultLine = line;
+  return el;
+}
+
+const cards = EMOTIONS.map(card);
+$("cards").append(...cards);
+
+async function refresh() {
+  try { saved = (await (await fetch("/api/voices")).json()).saved || {}; } catch (e) { saved = {}; }
+  const voice = $("voice").value.trim(), name = $("name").value.trim() || "Ана";
+  for (const c of cards) {
+    const s = saved[voice] && saved[voice][c.dataset.emotion];
+    if (!s) c.querySelector("textarea").value = c.defaultLine.replace("Ана", name);
+    c.show(s);
+  }
+}
+
+$("preset").onchange = () => {
+  const [id, name] = $("preset").value.split("|");
+  $("voice").value = id; $("name").value = name;
+  refresh();
+};
+$("voice").onchange = refresh;
+$("name").onchange = refresh;
+refresh();
+</script>
+</body>
+</html>

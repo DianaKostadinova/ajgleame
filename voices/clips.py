@@ -16,6 +16,18 @@ It has no gender labels and is mostly calm reading, so the voices are picked by 
 
        python voices/clips.py pick out/voices/doniraj/d2874a275fe0/doniraj_56d1ea7c.wav ana neutral --name "Ана"
 
+The dataset has no angry, scared or whispered speech, and a voice must be one person in every
+emotion (the voice model copies the reference clip's voice). So we record our own:
+
+3. studio: a page at http://127.0.0.1:8801/ to record each emotion with the microphone, listen
+   back and save it straight into voices/, with a line to read for each emotion
+
+       python voices/clips.py studio
+
+4. own: the same for a recording made elsewhere (WAV, FLAC, OGG or MP3)
+
+       python voices/clips.py own take3.wav ana angry --text "Доста веќе! …" --name "Ана"
+
 Leave an emotion out rather than fake it: the server falls back to neutral.wav.
 
 Needs numpy and soundfile (pip install numpy soundfile).
@@ -201,59 +213,173 @@ def write_index() -> Path:
     return page
 
 
-# ---- pick ---------------------------------------------------------------------------------------
+# ---- saving a clip (pick, own, studio) ------------------------------------------------------------
+
+OWN = ("own", "own recording", "team", "AJgleame team")   # credits row for clips we recorded ourselves
+
+
+def check_voice(voice: str, emotion: str) -> None:
+    if emotion not in EMOTIONS:
+        raise ValueError(f"emotion must be one of {', '.join(EMOTIONS)}")
+    if not re.fullmatch(r"[a-z0-9_-]{1,32}", voice or ""):
+        raise ValueError("voice id: lowercase letters, digits, - and _ only (it is a folder name and an API id)")
+
+
+def save_clip(x: np.ndarray, rate: int, voice: str, emotion: str, text: str, name: str | None,
+              credit: tuple[str, str, str, str], cut: tuple[float, float] | None = None) -> float:
+    """Write voices/<voice>/<emotion>.wav (24 kHz mono, trimmed, levelled) and .txt, and update
+    voices.json and CREDITS.md. Returns the clip's length in seconds."""
+    check_voice(voice, emotion)
+    if not text.strip():
+        raise ValueError("the words of the clip are needed: the voice model reads them with the audio")
+    x = resample(x, rate)
+    if cut:
+        a, b = cut
+        x = x[int(a * RATE):int(b * RATE) if b > 0 else None]
+    x = level(trim(x))
+    seconds = len(x) / RATE
+    if seconds < 1:
+        raise ValueError("the clip is (almost) silent")
+
+    folder = HERE / voice
+    save_wav(folder / f"{emotion}.wav", x)
+    (folder / f"{emotion}.txt").write_text(text.strip() + "\n", encoding="utf-8")
+
+    listing = HERE / "voices.json"
+    voices = json.loads(listing.read_text(encoding="utf-8")) if listing.is_file() else []
+    entry = next((v for v in voices if v["id"] == voice), None)
+    if entry is None:
+        voices.append({"id": voice, "name": name or voice.title()})
+    elif name:
+        entry["name"] = name
+    listing.write_text(json.dumps(voices, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+    credits = load_credits()
+    credits[(voice, emotion)] = credit
+    write_credits(credits)
+    return seconds
+
+
+def read_audio(path: Path) -> tuple[np.ndarray, int]:
+    x, rate = sf.read(str(path), dtype="float32", always_2d=True)
+    return x.mean(axis=1), rate
+
+
+def report_saved(voice: str, emotion: str, seconds: float, text: str) -> None:
+    note = "" if 3 <= seconds <= 12 else "   (5 to 10 s works best)"
+    print(f"voices/{voice}/{emotion}.wav  {seconds:.1f} s  „{text.strip()}“{note}")
+
+
+# ---- pick: a dataset candidate ------------------------------------------------------------------
 
 def pick(args: argparse.Namespace) -> None:
     src = Path(args.candidate)
     meta_path = src.with_suffix(".json")
     if not src.is_file() or not meta_path.is_file():
         sys.exit(f"{src}: not a candidate from browse (needs the .wav and its .json)")
-    if args.emotion not in EMOTIONS:
-        sys.exit(f"emotion must be one of {', '.join(EMOTIONS)}")
-    if not re.fullmatch(r"[a-z0-9_-]+", args.voice):
-        sys.exit("voice id: lowercase letters, digits, - and _ only (it is a folder name and an API id)")
     meta = json.loads(meta_path.read_text(encoding="utf-8"))
-
-    x, rate = sf.read(str(src), dtype="float32", always_2d=True)
-    x = resample(x.mean(axis=1), rate)
-    if args.cut:
-        a, b = args.cut
-        x = x[int(a * RATE):int(b * RATE) if b > 0 else None]
-    x = level(trim(x))
-    seconds = len(x) / RATE
-    if not 3 <= seconds <= 12:
-        print(f"warning: {seconds:.1f} s after trimming; 5 to 10 s works best")
-
-    folder = HERE / args.voice
-    save_wav(folder / f"{args.emotion}.wav", x)
     text = args.text or meta["transcript"]
-    (folder / f"{args.emotion}.txt").write_text(text.strip() + "\n", encoding="utf-8")
     if args.cut and not args.text:
         print("warning: you cut the clip, so check that the .txt still matches what is said")
+    credit = (meta["id"], meta.get("config", ""), meta.get("speaker_id", ""), meta.get("original_license") or "CC-BY-4.0")
+    try:
+        seconds = save_clip(*read_audio(src), args.voice, args.emotion, text, args.name, credit, args.cut)
+    except ValueError as e:
+        sys.exit(str(e))
+    report_saved(args.voice, args.emotion, seconds, text)
 
-    listing = HERE / "voices.json"
-    voices = json.loads(listing.read_text(encoding="utf-8")) if listing.is_file() else []
-    entry = next((v for v in voices if v["id"] == args.voice), None)
-    if entry is None:
-        entry = {"id": args.voice, "name": args.name or args.voice.title()}
-        voices.append(entry)
-    elif args.name:
-        entry["name"] = args.name
-    listing.write_text(json.dumps(voices, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
-    credits = load_credits()
-    credits[(args.voice, args.emotion)] = (meta["id"], meta.get("config", ""), meta.get("speaker_id", ""),
-                                           meta.get("original_license") or "CC-BY-4.0")
-    write_credits(credits)
-    print(f"voices/{args.voice}/{args.emotion}.wav  {seconds:.1f} s  „{text.strip()}“")
+# ---- own: a recording of ours from any audio file -------------------------------------------------
 
+def own(args: argparse.Namespace) -> None:
+    try:
+        x, rate = read_audio(Path(args.file))
+    except Exception as e:  # noqa: BLE001
+        sys.exit(f"{args.file}: cannot read it ({e}). WAV, FLAC, OGG and MP3 work; for M4A from a phone, "
+                 "use the studio page instead (python voices/clips.py studio)")
+    try:
+        seconds = save_clip(x, rate, args.voice, args.emotion, args.text, args.name, OWN, args.cut)
+    except ValueError as e:
+        sys.exit(str(e))
+    report_saved(args.voice, args.emotion, seconds, args.text)
+
+
+# ---- studio: record in the browser, saved straight into voices/ -------------------------------------
+
+def studio(args: argparse.Namespace) -> None:
+    import base64
+    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+    page = (HERE / "studio.html").read_bytes()
+
+    class Handler(BaseHTTPRequestHandler):
+        def log_message(self, fmt, *a):  # quiet: only our own prints
+            pass
+
+        def reply(self, code: int, body: bytes, kind: str = "application/json") -> None:
+            self.send_response(code)
+            self.send_header("Content-Type", kind)
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(body)
+
+        def do_GET(self):
+            path = urllib.parse.urlparse(self.path).path
+            if path == "/":
+                return self.reply(200, page, "text/html; charset=utf-8")
+            if path == "/api/voices":
+                listing = HERE / "voices.json"
+                voices = json.loads(listing.read_text(encoding="utf-8")) if listing.is_file() else []
+                saved = {}
+                for v in voices:
+                    for e in EMOTIONS:
+                        txt = HERE / v["id"] / f"{e}.txt"
+                        if txt.is_file():
+                            saved.setdefault(v["id"], {})[e] = txt.read_text(encoding="utf-8").strip()
+                return self.reply(200, json.dumps({"voices": voices, "saved": saved}, ensure_ascii=False).encode())
+            m = re.fullmatch(r"/clip/([a-z0-9_-]{1,32})/([a-z]+)\.wav", path)
+            if m and m.group(2) in EMOTIONS and (HERE / m.group(1) / f"{m.group(2)}.wav").is_file():
+                return self.reply(200, (HERE / m.group(1) / f"{m.group(2)}.wav").read_bytes(), "audio/wav")
+            self.reply(404, b'{"error": "not found"}')
+
+        def do_POST(self):
+            if urllib.parse.urlparse(self.path).path != "/api/save":
+                return self.reply(404, b'{"error": "not found"}')
+            try:
+                body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))))
+                x, rate = sf.read(io.BytesIO(base64.b64decode(body["wav"])), dtype="float32", always_2d=True)
+                seconds = save_clip(x.mean(axis=1), rate, body["voice"], body["emotion"], body.get("text", ""),
+                                    body.get("name") or None, OWN)
+            except (ValueError, KeyError) as e:
+                return self.reply(400, json.dumps({"error": str(e)}, ensure_ascii=False).encode())
+            except Exception as e:  # noqa: BLE001 - show it on the page
+                return self.reply(500, json.dumps({"error": f"{type(e).__name__}: {e}"}).encode())
+            report_saved(body["voice"], body["emotion"], seconds, body["text"])
+            self.reply(200, json.dumps({"seconds": round(seconds, 1)}).encode())
+
+    server = ThreadingHTTPServer(("127.0.0.1", args.port), Handler)
+    print(f"Studio: http://127.0.0.1:{args.port}/  (open it in Chrome and allow the microphone; Ctrl+C to stop)")
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+
+
+# ---- credits ------------------------------------------------------------------------------------
 
 CREDITS_HEAD = f"""# Voice credits
 
-The reference clips in this folder come from the [Vezilka Macedonian Speech Collection](https://huggingface.co/datasets/{DATASET})
-by [Vezilka](https://huggingface.co/vezilka-ai), licensed [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/).
-They were trimmed, resampled from 16 kHz to 24 kHz mono and evened out in loudness; the words are
-the dataset's transcripts. Made with `voices/clips.py`, which updates this table.
+Each clip here is a reference for the voice model: one voice per folder, one clip per emotion.
+
+* Rows with source `own recording` were recorded by the AJgleame team for this project, with
+  `voices/clips.py studio`.
+* Other rows come from the [Vezilka Macedonian Speech Collection](https://huggingface.co/datasets/{DATASET})
+  by [Vezilka](https://huggingface.co/vezilka-ai), licensed [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/),
+  with `voices/clips.py pick`; the words are the dataset's transcripts.
+
+All clips were trimmed, resampled to 24 kHz mono and evened out in loudness. `voices/clips.py`
+keeps this table up to date.
 
 | Voice | Emotion | Dataset row | Source | Speaker | License |
 |---|---|---|---|---|---|
@@ -306,8 +432,19 @@ def main() -> None:
     p.add_argument("--cut", type=float, nargs=2, metavar=("START", "END"), help="keep only START..END seconds (END 0 = to the end)")
     p.add_argument("--text", help="the words, if you cut the clip")
 
+    o = sub.add_parser("own", help="make one of our own recordings voices/<voice>/<emotion>.wav")
+    o.add_argument("file", help="WAV, FLAC, OGG or MP3")
+    o.add_argument("voice")
+    o.add_argument("emotion", choices=EMOTIONS)
+    o.add_argument("--text", required=True, help="exactly the words said in the recording")
+    o.add_argument("--name", help="name shown in the voice menu")
+    o.add_argument("--cut", type=float, nargs=2, metavar=("START", "END"), help="keep only START..END seconds")
+
+    st = sub.add_parser("studio", help="record the clips in the browser, saved straight into voices/")
+    st.add_argument("--port", type=int, default=8801)
+
     args = ap.parse_args()
-    browse(args) if args.cmd == "browse" else pick(args)
+    {"browse": browse, "pick": pick, "own": own, "studio": studio}[args.cmd](args)
 
 
 if __name__ == "__main__":
