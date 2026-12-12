@@ -168,8 +168,15 @@ def new_session(body: NewSession) -> dict:
         raise HTTPException(400, "cue ids must be unique")
     cues = prep.clean_cues([c.model_dump() for c in body.cues])
     voices_ = _voices()
-    voice = body.voice or voices_[0]["id"]
-    labelled = cast.label(cues, cast.load_turns(ROOT, body.source, body.title_id))
+    # "auto" (or no voice): a voice per character, from the speakers file (scripts/diarize.py)
+    # and any speakers the cues name. A voice picked by hand is used for every line.
+    auto = body.voice in (None, "auto")
+    voice = voices_[0]["id"] if auto else body.voice
+    turns = cast.load_turns(ROOT, body.source, body.title_id) if auto else []
+    labelled = cast.label(cues, turns)
+    if not auto and not body.cast:
+        for c in cues:  # one voice for everyone (the speaker's gender still reaches the translator)
+            c.pop("speaker", None)
     roles = cast.assign(cues, voices_, voice, body.cast)
     s = queue.add(voice, cues)
     s.source, s.title_id, s.roles = body.source, body.title_id, roles
