@@ -10,7 +10,7 @@
   const TICK_MS = 100;
   const LOOKAHEAD = 20;     // seconds of cues kept requested
   const MAX_INFLIGHT = 3;
-  const DUCK = 0.15;        // video.volume while a clip plays
+  const DUCK = 0;           // video.volume while a clip plays: the original is silent under our line
   const SEEK_JUMP = 1;      // seconds off the expected time = a seek
   const log = (...a) => console.log("[AJgleame]", ...a);
 

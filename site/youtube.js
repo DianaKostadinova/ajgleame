@@ -6,7 +6,7 @@
   const LEAD = 10;        // ask for a line this many seconds before it starts
   const IN_FLIGHT = 2;    // at most this many line requests at once
   const LATE = 1.0;       // a line whose audio arrives later than this after its start is skipped
-  const DUCK = 15;        // YouTube volume while a Macedonian line plays
+  const DUCK = 0;         // YouTube volume while a Macedonian line plays: the original is silent
   const FULL = 100;
 
   const $ = (id) => document.getElementById(id);
