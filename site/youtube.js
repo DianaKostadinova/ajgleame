@@ -218,8 +218,19 @@
       try { current.source.stop(); } catch (e) { /* already stopped */ }
       current = null;
     }
-    if (player && playerReady) player.setVolume(FULL);
     $("dubline").classList.remove("speaking");
+  }
+
+  // The original is silent whenever someone speaks in it (a subtitle is on screen), not only while our
+  // clip plays: a Macedonian line shorter than the English one, a line with no Macedonian, or one
+  // that is late must not let the English voice through. Music between lines still plays.
+  const isSound = (c) => /^\s*[\[(].*[\])]\s*$/s.test(c.text) || !/[a-z]/.test(c.text);
+  let volume = null;
+  function speaking(t) {
+    return cues.some((c) => !isSound(c) && t >= c.start - 0.15 && t <= c.end + 0.25);
+  }
+  function setVolume(v) {
+    if (v !== volume && player && playerReady) { player.setVolume(v); volume = v; }
   }
 
   function playLine(cue) {
@@ -234,12 +245,11 @@
     source.onended = () => {
       if (current && current.source === source) {
         current = null;
-        player.setVolume(FULL);
         $("dubline").classList.remove("speaking");
       }
     };
     current = { source, cue };
-    player.setVolume(DUCK);
+    setVolume(DUCK);
     source.start();
     played++;
   }
@@ -269,6 +279,7 @@
       if (!asked.has(c.id)) fetchLine(c);
     }
 
+    setVolume(dubbing && (current || speaking(t)) ? DUCK : FULL);
     if (!dubbing || state !== YT.PlayerState.PLAYING) return;
     while (next < cues.length && cues[next].start <= t) {
       const cue = cues[next++];

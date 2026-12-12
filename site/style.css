@@ -290,6 +290,9 @@ footer p { margin: 4px 0; }
 .demo-card span::before { content: "▶ "; color: var(--red); }
 @media (max-width: 760px) { .demos { grid-template-columns: 1fr; } }
 
+/* key words in the explanations */
+.hl { color: var(--red); font-weight: 700; }
+
 /* phones */
 @media (max-width: 560px) {
   .wrap { padding: 0 16px; }
