@@ -1,6 +1,6 @@
-# AJ Gledame: shared context
+# AJgleame: shared context
 
-We're building AJ Gledame at a hackathon tonight: near-real-time Macedonian dubbing of cartoons. A web page (later also a Chrome extension) plays a YouTube video, sends its English subtitles to our server, and plays Macedonian speech for each line in sync, with the original sound turned down.
+We're building AJgleame at a hackathon tonight: near-real-time Macedonian dubbing of cartoons. A web page (later also a Chrome extension) plays a YouTube video, sends its English subtitles to our server, and plays Macedonian speech for each line in sync, with the original sound turned down.
 
 The models run on an AWS GPU box (g6e.xlarge, 48 GB GPU): Vezilka's Macedonian Gemma (`vezilka-ai/mk-gemma-4-e4b-it`) translates, and OmniVoice (`h-gajdov/omnivoice-mk-all-full-lr1e-5`) speaks. Judges open a public Cloudflare quick tunnel link to the box.
 

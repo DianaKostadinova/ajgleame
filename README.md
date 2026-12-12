@@ -1,4 +1,4 @@
-# AJ Gledame
+# AJgleame
 
 "Ај гледаме" — let's watch. A browser extension that dubs shows and cartoons on streaming sites almost in real time, in your language.
 
