@@ -289,3 +289,22 @@ footer p { margin: 4px 0; }
 .demo-card span { display: block; padding: 12px 14px; font-weight: 600; }
 .demo-card span::before { content: "▶ "; color: var(--red); }
 @media (max-width: 760px) { .demos { grid-template-columns: 1fr; } }
+
+/* phones */
+@media (max-width: 560px) {
+  .wrap { padding: 0 16px; }
+  .top .wrap { height: 60px; gap: 10px; }
+  .logo { gap: 6px; }
+  .logo .mark { width: 84px; height: 35px; }
+  .logo b { font-size: 19px; top: -2px; }
+  .top nav { gap: 10px; }
+  .top nav .status { font-size: 0; gap: 0; }          /* just the coloured dot */
+  .lang button { padding: 4px 8px; }
+  .hero { padding: 28px 0 20px; gap: 24px; }
+  .hero p.lead { font-size: 17px; margin-bottom: 20px; }
+  .hero .actions .btn { flex: 1 1 100%; justify-content: center; text-align: center; }
+  section { padding: 28px 0; }
+  section h2 { font-size: 24px; }
+  .install { padding: 18px; gap: 18px; }
+  .step, .use-card { padding: 16px; }
+}
