@@ -30,7 +30,7 @@ from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from server import prep
+from server import cast, prep
 from server.dubber import Dubber, Queue
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
@@ -111,6 +111,8 @@ class Cue(BaseModel):
     start: float = Field(ge=0)
     end: float = Field(ge=0)
     text: str = Field(max_length=2000)
+    speaker: str | None = Field(None, max_length=80)
+    gender: Literal["m", "f"] | None = None
 
 
 class NewSession(BaseModel):
@@ -118,6 +120,7 @@ class NewSession(BaseModel):
     title_id: str = Field(max_length=200)
     lang: str = "mk"
     voice: str | None = None
+    cast: dict[str, str] = {}   # speaker -> voice id, to set voices by hand
     cues: list[Cue] = Field(min_length=1, max_length=5000)
 
 
@@ -163,11 +166,15 @@ def new_session(body: NewSession) -> dict:
     if len(set(ids)) != len(ids):
         raise HTTPException(400, "cue ids must be unique")
     cues = prep.clean_cues([c.model_dump() for c in body.cues])
-    voice = body.voice or _voices()[0]["id"]
+    voices_ = _voices()
+    voice = body.voice or voices_[0]["id"]
+    labelled = cast.label(cues, cast.load_turns(ROOT, body.source, body.title_id))
+    roles = cast.assign(cues, voices_, voice, body.cast)
     s = queue.add(voice, cues)
-    s.source, s.title_id = body.source, body.title_id
-    log.info("session %s is %s %s, voice %s", s.id, body.source, body.title_id, voice)
-    return {"session": s.id, "cached": len(s.results)}
+    s.source, s.title_id, s.roles = body.source, body.title_id, roles
+    log.info("session %s is %s %s, voice %s, %d speakers (%d lines from the speakers file)",
+             s.id, body.source, body.title_id, voice, len(roles), labelled)
+    return {"session": s.id, "cached": len(s.results), "cast": roles}
 
 
 def _session(session: str):
@@ -205,7 +212,9 @@ async def cue(session: str, cue_id: str, at: float | None = None) -> dict:
     wav = None
     if r["wav"]:
         wav = base64.b64encode(await asyncio.to_thread(Path(r["wav"]).read_bytes)).decode()
-    return {"text": r["text"], "emotion": r["emotion"], "seconds": r["seconds"], "wav": wav}
+    c = s.cues[s.index[cue_id]]
+    return {"text": r["text"], "emotion": r["emotion"], "seconds": r["seconds"], "wav": wav,
+            "speaker": c.get("speaker"), "voice": c.get("voice")}
 
 
 @app.post("/debug/translate", dependencies=[Depends(require_key)])

@@ -21,6 +21,7 @@ cue order), then sessions nobody has asked about for IDLE seconds.
 from __future__ import annotations
 
 import hashlib
+import inspect
 import json
 import logging
 import os
@@ -67,6 +68,12 @@ CONTEXT = 2        # neighbouring lines the translator sees on each side
 SLOT_EXTRA = 0.6    # a line may run this far past its cue end when the next line starts later
 FOCUS_TTL = 600     # seconds a playhead position keeps its session at the front
 IDLE = 180          # a session nobody asked about for this long waits for a free GPU
+
+
+try:
+    _TAKES_GENDER = "gender" in inspect.signature(prep.translation_messages).parameters
+except (TypeError, ValueError):
+    _TAKES_GENDER = False
 
 
 def _key(*parts: object) -> str:
@@ -193,10 +200,12 @@ class Dubber:
         return best
 
     def dub(self, line: str, before: list[str], after: list[str], slot: float, voice: str,
-            compute: bool = True) -> dict:
+            compute: bool = True, gender: str | None = None) -> dict:
         """{text, emotion, seconds, wav (path), cer}. With compute=False, raises NotCached unless
         every step is already on disk."""
-        messages = prep.translation_messages(line, before, after)
+        # the speaker's gender, for Macedonian past tense and adjectives, once prep takes it
+        extra = {"gender": gender} if gender and _TAKES_GENDER else {}
+        messages = prep.translation_messages(line, before, after, **extra)
         raw = self.raw_translation(messages, compute)
         text, emotion = self._parse(raw)
         if not text.strip():
@@ -291,7 +300,8 @@ class Queue:
         for i, cue in enumerate(cues):  # whatever is on disk already is ready right away
             before, after, slot = s.context(i)
             try:
-                s.results[cue["id"]] = self.dubber.dub(cue["text"], before, after, slot, voice, compute=False)
+                s.results[cue["id"]] = self.dubber.dub(cue["text"], before, after, slot, cue.get("voice") or voice,
+                                                       compute=False, gender=cue.get("gender"))
             except NotCached:
                 pass
             except Exception:  # noqa: BLE001 - a bad cache entry: dub it again
@@ -358,7 +368,8 @@ class Queue:
                 s.running.add(cue["id"])
             before, after, slot = s.context(i)
             try:
-                result = self.dubber.dub(cue["text"], before, after, slot, s.voice)
+                result = self.dubber.dub(cue["text"], before, after, slot, cue.get("voice") or s.voice,
+                                         gender=cue.get("gender"))
                 error = None
             except Exception as e:  # noqa: BLE001 - one bad line must not stop the episode
                 log.exception("dubbing %s/%s failed", s.id, cue["id"])
