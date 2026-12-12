@@ -1,0 +1,10 @@
+.env
+*.pem
+__pycache__/
+.venv/
+node_modules/
+dist/
+out/
+models/
+*.wav
+*.mp3
