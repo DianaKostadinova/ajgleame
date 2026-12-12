@@ -5,7 +5,8 @@
 #
 # 1. dubbing-studio code -> /opt/dub/code       (D:/dubbing-studio/infra/aws/box.sh push code)
 # 2. server/ site/ voices/ extension/ -> /opt/aj
-# 3. restarts the server: uvicorn on 127.0.0.1:8000 (only the tunnel reaches it), real models
+# 3. restarts the server: system service aj-server (restarts itself on a crash and at boot),
+#    uvicorn on 127.0.0.1:8000 (only the tunnel reaches it), real models
 # 4. Cloudflare quick tunnel -> https://<random>.trycloudflare.com. A tunnel that is already
 #    running is kept, so the link people have keeps working; --new-tunnel starts a fresh one.
 # 5. extension.zip with config.json {"server": <link>, "key": <demo key>} at <link>/extension.zip
@@ -64,18 +65,52 @@ if [ "$(awk '/MemTotal/ {print int($2/1048576)}' /proc/meminfo)" -lt 40 ] && ! s
   grep -q '^/swapfile' /etc/fstab || echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab >/dev/null
 fi
 /opt/pytorch/bin/python -c "import fastapi, uvicorn" 2>/dev/null || sudo /opt/pytorch/bin/pip install -q fastapi uvicorn
-pkill -f 'uvicorn server.app:app' 2>/dev/null || true
-for _ in $(seq 1 20); do pgrep -f 'uvicorn server.app:app' >/dev/null || break; sleep 1; done
-pkill -9 -f 'uvicorn server.app:app' 2>/dev/null || true
 mkdir -p /opt/aj/cache
-AJ_KEY="$(cat /opt/aj/key)" PYTHONPATH=/opt/aj:/opt/dub/code HF_HOME=/opt/dub/hf DUB_MODEL_DIR=/opt/dub/models \
-  HF_HUB_ENABLE_HF_TRANSFER=1 AJ_CACHE=/opt/aj/cache AJ_EXTENSION_ZIP=/opt/aj/extension.zip \
-  nohup /opt/pytorch/bin/python -m uvicorn server.app:app --host 127.0.0.1 --port 8000 \
-  >> /opt/aj/server.log 2>&1 < /dev/null &
+# Settings for the service; the demo key stays readable by ubuntu (and root) only
+umask 077
+cat > /opt/aj/server.env <<ENV
+AJ_KEY=$(cat /opt/aj/key)
+PYTHONPATH=/opt/aj:/opt/dub/code
+HF_HOME=/opt/dub/hf
+DUB_MODEL_DIR=/opt/dub/models
+HF_HUB_ENABLE_HF_TRANSFER=1
+AJ_CACHE=/opt/aj/cache
+AJ_EXTENSION_ZIP=/opt/aj/extension.zip
+ENV
+umask 022
 # Read the model weights once, start to end, while the server loads them: with less RAM than the
 # 17 GB translator file, the loader's scattered reads crawl at ~6 MB/s; this runs at disk speed
-nohup sh -c 'for f in /opt/dub/hf/hub/models--*/snapshots/*/*.safetensors; do dd if="$f" of=/dev/null bs=16M 2>/dev/null; done' \
-  > /dev/null 2>&1 < /dev/null &
+cat > /opt/aj/prefetch.sh <<'SH'
+#!/bin/sh
+for f in /opt/dub/hf/hub/models--*/snapshots/*/*.safetensors; do dd if="$f" of=/dev/null bs=16M 2>/dev/null; done
+SH
+chmod +x /opt/aj/prefetch.sh
+# A system service: restarts the server within seconds if it crashes, and starts it at boot
+sudo tee /etc/systemd/system/aj-server.service >/dev/null <<'UNIT'
+[Unit]
+Description=AJgleame server (uvicorn on 127.0.0.1:8000)
+After=network-online.target
+Wants=network-online.target
+[Service]
+User=ubuntu
+WorkingDirectory=/opt/aj
+EnvironmentFile=/opt/aj/server.env
+ExecStartPre=/bin/sh -c '/opt/aj/prefetch.sh > /dev/null 2>&1 &'
+ExecStart=/opt/pytorch/bin/python -m uvicorn server.app:app --host 127.0.0.1 --port 8000
+StandardOutput=append:/opt/aj/server.log
+StandardError=append:/opt/aj/server.log
+Restart=always
+RestartSec=5
+[Install]
+WantedBy=multi-user.target
+UNIT
+sudo systemctl daemon-reload
+sudo systemctl enable aj-server >/dev/null 2>&1
+sudo systemctl stop aj-server 2>/dev/null || true
+pkill -f 'uvicorn server.app:app' 2>/dev/null || true   # one started by hand or an older deploy
+for _ in $(seq 1 20); do pgrep -f 'uvicorn server.app:app' >/dev/null || break; sleep 1; done
+pkill -9 -f 'uvicorn server.app:app' 2>/dev/null || true
+sudo systemctl start aj-server
 for _ in $(seq 1 60); do curl -sf localhost:8000/health >/dev/null && break; sleep 2; done
 curl -sf localhost:8000/health || { echo "server did not start:"; tail -n 40 /opt/aj/server.log; exit 1; }
 echo
