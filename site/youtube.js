@@ -14,6 +14,12 @@
 
   let videos = [], video = null, player = null, playerReady = false;
   let cues = [], session = null, sessionToken = 0;
+  // "By character": videos/<id>.voices.json maps a line's start in ms ("12400") to the voice that fits the
+  // original speaker (made by voices/speakers.py from the cartoon's own audio). Each voice gets its
+  // own server session with its own lines, so no server change is needed.
+  const AUTO = "auto";
+  let voiceMap = null, sessions = [];
+  const cueSession = new Map();     // cue id -> the session that dubs it
   let audio = null;                 // AudioContext: decodes on load, plays after the Start click
   let dubbing = false;
   const lines = new Map();          // cue id -> {text, emotion, buffer} once fetched
@@ -81,11 +87,13 @@
     const select = $("voice");
     try {
       const voices = await AJ.api("/voices");
+      if (voiceMap) select.add(new Option("По лик (автоматски)", AUTO));
       for (const v of voices) select.add(new Option(v.name, v.id));
       // ?voice= wins; then a "voice" a cartoon may name in videos.json; otherwise the server's
       // default, the first in voices/voices.json
-      const wanted = params.get("voice") || video.voice;
-      if (wanted && voices.some((v) => v.id === wanted)) select.value = wanted;
+      const wanted = params.get("voice") || video.voice || (voiceMap ? AUTO : null);
+      if (wanted && (voices.some((v) => v.id === wanted) || (wanted === AUTO && voiceMap))) select.value = wanted;
+      defaultVoice = voices.length ? voices[0].id : null;
     } catch (e) {
       select.add(new Option("Default", ""));
     }
@@ -100,19 +108,41 @@
 
   // ---- server session --------------------------------------------------------------------------
 
+  let defaultVoice = null;
+
+  /** The voice for each cue: the menu's voice, or with "By character" the one voices.json names. */
+  function voiceGroups() {
+    const chosen = $("voice").value || null;
+    const groups = new Map();
+    for (const c of cues) {
+      const v = chosen === AUTO ? (voiceMap[String(Math.round(c.start * 1000))] || defaultVoice) : chosen;
+      if (!groups.has(v)) groups.set(v, []);
+      groups.get(v).push(c);
+    }
+    return groups;
+  }
+
   async function startSession() {
     const token = ++sessionToken;
     stopLine();
     lines.clear(); asked.clear(); inFlight = 0; waitingFor = null; session = null;
+    sessions = []; cueSession.clear();
     late = 0; played = 0;
     $("stat").textContent = "Sending the subtitles…";
     try {
-      const r = await AJ.api("/sessions", {
-        method: "POST",
-        json: { source: "youtube", title_id: video.youtube, lang: "mk", voice: $("voice").value || null, cues },
-      });
+      const made = await Promise.all([...voiceGroups()].map(async ([voice, group]) => {
+        const r = await AJ.api("/sessions", {
+          method: "POST",
+          json: { source: "youtube", title_id: video.youtube, lang: "mk", voice, cues: group },
+        });
+        return [r.session, group];
+      }));
       if (token !== sessionToken) return;
-      session = r.session;
+      for (const [id, group] of made) {
+        sessions.push(id);
+        for (const c of group) cueSession.set(c.id, id);
+      }
+      session = sessions[0];
       seek(playerTime());
       watchProgress(token);
     } catch (e) {
@@ -124,8 +154,10 @@
   async function watchProgress(token) {
     while (token === sessionToken) {
       try {
-        const p = await AJ.api(`/sessions/${session}/progress`);
+        const all = await Promise.all(sessions.map((id) => AJ.api(`/sessions/${id}/progress`)));
         if (token !== sessionToken) return;
+        const p = all.reduce((a, b) => ({ done: a.done + b.done, total: a.total + b.total,
+                                          failed: (a.failed || 0) + (b.failed || 0) }));
         const pct = p.total ? Math.round((100 * p.done) / p.total) : 0;
         $("bar").style.width = pct + "%";
         let text = `${p.done} of ${p.total} lines dubbed`;
@@ -150,7 +182,7 @@
     asked.add(cue.id);
     inFlight++;
     try {
-      const r = await AJ.api(`/sessions/${session}/cues/${encodeURIComponent(cue.id)}?at=${playerTime().toFixed(1)}`);
+      const r = await AJ.api(`/sessions/${cueSession.get(cue.id)}/cues/${encodeURIComponent(cue.id)}?at=${playerTime().toFixed(1)}`);
       const buffer = r.wav ? await decode(r.wav) : null;
       if (token !== sessionToken) return;
       lines.set(cue.id, { text: r.text, emotion: r.emotion, buffer });
@@ -315,6 +347,10 @@
     }
     if (!cues.length) { say("The subtitle file has no lines."); return; }
     audio = new AudioContext();   // starts suspended; the Start click resumes it
+    try {
+      const res = await fetch(AJ.withKey(`videos/${encodeURIComponent(video.youtube)}.voices.json`));
+      if (res.ok) voiceMap = await res.json();
+    } catch (e) { voiceMap = null; }
     await loadVoices();
     $("start").addEventListener("click", toggleDubbing);
     await startSession();
