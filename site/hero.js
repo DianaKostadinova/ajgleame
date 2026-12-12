@@ -4,7 +4,8 @@
 (function () {
   "use strict";
   const VIDEO = "7dVyEbHRTlU";          // Friends: Chandler Quits His Job (Season 1 Clip) | TBS
-  const END = 15.3;                      // stop after the fifth line
+  const END = 15.3;                      // the clip ends here for us: YouTube's controls are off,
+                                         // so only our button plays it, and only this far
   // Each character keeps one voice: Phoebe in Mila's, Chandler in Marko's.
   const LINES = [
     { at: 3.57, who: "Фиби", mk: "Еј, сите, сите, Чендлер доаѓа.", wav: "sounds/friends-1.wav" },
@@ -18,8 +19,10 @@
   const audio = LINES.map((l) => Object.assign(new Audio(l.wav), { preload: "auto" }));
   let player = null, next = 0, timer = null, speaking = null;
 
+  let press = "";                        // the button's label, as translated on load
+
   function show(mk, muted) {
-    $("hero-mk").textContent = mk || "";
+    $("hero-mk").textContent = mk || press;
     $("hero-sub").textContent = mk || "";
     $("hero-sub").hidden = !mk;
     $("hero-orig").classList.toggle("on", !!muted);
@@ -48,7 +51,8 @@
   function stop(finished) {
     clearInterval(timer); timer = null;
     if (speaking) { speaking.pause(); speaking = null; }
-    if (player) { player.unMute(); if (finished) { player.pauseVideo(); player.seekTo(0, true); } }
+    // back to the clip's picture, ready to play again from the start
+    if (player) { player.unMute(); if (finished) player.cueVideoById({ videoId: VIDEO, startSeconds: 0, endSeconds: Math.ceil(END) }); }
     show("", false);
     $("hear").classList.remove("playing");
   }
@@ -64,8 +68,10 @@
   }
 
   function onState(e) {
+    if (e.data === YT.PlayerState.ENDED) { stop(true); return; }
     if (e.data === YT.PlayerState.PLAYING) {
       const t = player.getCurrentTime();
+      if (t >= END) { stop(true); return; }
       next = LINES.findIndex((l) => l.at > t - 0.2);
       if (next < 0) next = LINES.length;
       if (!timer) timer = setInterval(tick, 100);
@@ -86,9 +92,12 @@
     if (ready) ready();
     player = new YT.Player("hero-player", {
       videoId: VIDEO,
-      playerVars: { rel: 0, modestbranding: 1, playsinline: 1, cc_load_policy: 0, iv_load_policy: 3, end: Math.ceil(END) + 1 },
+      playerVars: { rel: 0, modestbranding: 1, playsinline: 1, cc_load_policy: 0, iv_load_policy: 3, controls: 0, disablekb: 1, fs: 0, start: 0, end: Math.ceil(END) },
       events: { onReady: noCaptions, onApiChange: noCaptions, onStateChange: onState },
     });
   };
-  document.addEventListener("DOMContentLoaded", () => $("hear").addEventListener("click", play));
+  document.addEventListener("DOMContentLoaded", () => {
+    press = $("hero-mk").textContent;
+    $("hear").addEventListener("click", play);
+  });
 })();
