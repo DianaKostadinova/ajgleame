@@ -1,0 +1,126 @@
+#!/usr/bin/env bash
+# Put AJgleame on the GPU box and give it a public link. Safe to run again after any change.
+#
+#   bash infra/aws/deploy.sh [--new-tunnel]
+#
+# 1. dubbing-studio code -> /opt/dub/code       (D:/dubbing-studio/infra/aws/box.sh push code)
+# 2. server/ site/ voices/ extension/ -> /opt/aj
+# 3. restarts the server: uvicorn on 127.0.0.1:8000 (only the tunnel reaches it), real models
+# 4. Cloudflare quick tunnel -> https://<random>.trycloudflare.com. A tunnel that is already
+#    running is kept, so the link people have keeps working; --new-tunnel starts a fresh one.
+# 5. extension.zip with config.json {"server": <link>, "key": <demo key>} at <link>/extension.zip
+# 6. prints <link>/?key=<demo key>, ready to share
+#
+# The box must be running (bash D:/dubbing-studio/infra/aws/box.sh start). This script never
+# starts, stops or changes the machine itself, and opens no port: the tunnel dials out.
+# Demo key: $AJ_KEY if set, else the one already on the box, else a new random one.
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+
+STUDIO="${DUB_STUDIO:-D:/dubbing-studio}"
+KEY_FILE="${DUB_SSH_KEY:-$HOME/.ssh/dubbing-studio.pem}"
+NEW_TUNNEL=0
+[ "${1:-}" = --new-tunnel ] && NEW_TUNNEL=1
+
+die() { echo "error: $*" >&2; exit 1; }
+[ -f "$STUDIO/infra/aws/box.sh" ] || die "dubbing-studio not found at $STUDIO (set DUB_STUDIO)"
+[ -f "$KEY_FILE" ] || die "SSH key $KEY_FILE missing"
+
+echo "== box"
+STATUS=$(bash "$STUDIO/infra/aws/box.sh" status)
+read -r ID _ STATE IP _ < <(echo "$STATUS" | grep -E '^i-' | head -1) || true
+[ -n "${ID:-}" ] || die "no box: $STATUS"
+[ "$STATE" = running ] || die "box $ID is $STATE; start it first: bash $STUDIO/infra/aws/box.sh start"
+echo "$ID at $IP"
+
+box() {
+  ssh -i "$KEY_FILE" -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile="$STUDIO/out/box_known_hosts" \
+    -o ConnectTimeout=15 -o ServerAliveInterval=30 "ubuntu@$IP" "$@"
+}
+
+echo "== dubbing-studio code"
+bash "$STUDIO/infra/aws/box.sh" push code
+
+echo "== AJgleame files"
+parts=()
+for d in server site voices extension; do [ -d "$d" ] && parts+=("$d"); done
+[ -d extension ] || echo "warning: no extension/ yet; no extension.zip this time"
+box "sudo mkdir -p /opt/aj && sudo chown ubuntu:ubuntu /opt/aj && rm -rf /opt/aj/.incoming && mkdir /opt/aj/.incoming"
+tar --force-local -cz --exclude=__pycache__ --exclude='*.pyc' --exclude=extension/config.json "${parts[@]}" \
+  | box "tar xz -C /opt/aj/.incoming && cd /opt/aj && for d in server site voices extension; do rm -rf \$d; [ -d .incoming/\$d ] && mv .incoming/\$d \$d; done; rm -rf .incoming"
+
+KEY="${AJ_KEY:-$(box 'cat /opt/aj/key 2>/dev/null' || true)}"
+[ -n "$KEY" ] || KEY=$(head -c 18 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | cut -c1-20)
+printf '%s' "$KEY" | box "umask 077; cat > /opt/aj/key"
+
+echo "== server"
+box 'bash -s' <<'EOF'
+set -e
+cd /opt/aj
+/opt/pytorch/bin/python -c "import fastapi, uvicorn" 2>/dev/null || sudo /opt/pytorch/bin/pip install -q fastapi uvicorn
+pkill -f 'uvicorn server.app:app' 2>/dev/null || true
+for _ in $(seq 1 20); do pgrep -f 'uvicorn server.app:app' >/dev/null || break; sleep 1; done
+pkill -9 -f 'uvicorn server.app:app' 2>/dev/null || true
+mkdir -p /opt/aj/cache
+AJ_KEY="$(cat /opt/aj/key)" PYTHONPATH=/opt/aj:/opt/dub/code HF_HOME=/opt/dub/hf DUB_MODEL_DIR=/opt/dub/models \
+  HF_HUB_ENABLE_HF_TRANSFER=1 AJ_CACHE=/opt/aj/cache AJ_EXTENSION_ZIP=/opt/aj/extension.zip \
+  nohup /opt/pytorch/bin/python -m uvicorn server.app:app --host 127.0.0.1 --port 8000 \
+  >> /opt/aj/server.log 2>&1 < /dev/null &
+for _ in $(seq 1 60); do curl -sf localhost:8000/health >/dev/null && break; sleep 2; done
+curl -sf localhost:8000/health || { echo "server did not start:"; tail -n 40 /opt/aj/server.log; exit 1; }
+echo
+EOF
+
+echo "== tunnel"
+LINK=$(box "NEW=$NEW_TUNNEL bash -s" <<'EOF'
+set -e
+if ! command -v cloudflared >/dev/null; then
+  curl -sSfL -o /tmp/cloudflared.deb \
+    https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64.deb >&2
+  sudo dpkg -i /tmp/cloudflared.deb >/dev/null && rm /tmp/cloudflared.deb
+fi
+link() { grep -ao 'https://[a-z0-9-]*\.trycloudflare\.com' /opt/aj/tunnel.log 2>/dev/null | tail -1; }
+if [ "$NEW" = 1 ] || ! pgrep -f 'cloudflared tunnel' >/dev/null || [ -z "$(link)" ]; then
+  pkill -f 'cloudflared tunnel' 2>/dev/null || true
+  sleep 1
+  : > /opt/aj/tunnel.log
+  nohup cloudflared tunnel --no-autoupdate --url http://localhost:8000 > /opt/aj/tunnel.log 2>&1 < /dev/null &
+  for _ in $(seq 1 45); do [ -n "$(link)" ] && break; sleep 1; done
+  echo "new tunnel" >&2
+else
+  echo "tunnel already running, keeping its link" >&2
+fi
+[ -n "$(link)" ] || { tail -n 20 /opt/aj/tunnel.log >&2; exit 1; }
+link
+EOF
+)
+[ -n "$LINK" ] || die "no tunnel link"
+echo "$LINK"
+
+echo "== extension.zip"
+box "LINK='$LINK' bash -s" <<'EOF'
+set -e
+cd /opt/aj
+if [ ! -d extension ]; then echo "skipped: no extension/"; exit 0; fi
+/opt/pytorch/bin/python - <<'PY'
+import json, os, pathlib, zipfile
+src = pathlib.Path("/opt/aj/extension")
+config = json.dumps({"server": os.environ["LINK"], "key": pathlib.Path("/opt/aj/key").read_text().strip()}, indent=2)
+tmp = pathlib.Path("/opt/aj/extension.zip.tmp")
+with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as z:
+    for f in sorted(src.rglob("*")):
+        if f.is_file() and f.name != "config.json" and "__pycache__" not in f.parts:
+            z.write(f, "ajgleame/" + f.relative_to(src).as_posix())
+    z.writestr("ajgleame/config.json", config)
+tmp.replace("/opt/aj/extension.zip")
+print(f"extension.zip: {pathlib.Path('/opt/aj/extension.zip').stat().st_size // 1024} KB")
+PY
+EOF
+
+echo "== check through the tunnel"
+for _ in $(seq 1 20); do curl -sf "$LINK/health" && break; sleep 3; done || echo "(the link can take a minute to resolve)"
+echo
+echo
+echo "Share this:  $LINK/?key=$KEY"
+echo "Models load in the background (a few minutes): watch $LINK/health"
+echo "Server log:  ssh ... tail -f /opt/aj/server.log"
