@@ -160,7 +160,7 @@
     S.gen++;
     stopClip();
     S.session = null; S.clips.clear(); S.inflight = 0; S.played.clear();
-    S.progress = null; S.lastT = null;
+    S.progress = null; S.lastDone = null; S.lastT = null;
   }
 
   function resetTitle() {
@@ -218,6 +218,8 @@
         const p = await api("GET", `/sessions/${S.session}/progress`);
         if (gen !== S.gen) return;
         S.progress = p;
+        // When the count last moved, so the button can say we are still working.
+        if (!S.lastDone || S.lastDone.n !== p.done) S.lastDone = { n: p.done, at: Date.now() };
         serverUp();
         renderButton();
         if (p.total && p.done >= p.total) return;
@@ -452,7 +454,13 @@
     else if (S.serverDown) { text = "AJ · серверот не одговара…"; title = "Серверот не одговара, пробувам повторно"; }
     else if (S.progress) {
       const { done, total } = S.progress;
-      text = done >= total ? "AJ · 🇲🇰 синхронизирано" : `AJ · ${done}/${total}`;
+      const still = S.lastDone ? (Date.now() - S.lastDone.at) / 1000 : 0;
+      const dots = ".".repeat(1 + Math.floor(Date.now() / 500) % 3);
+      if (done >= total) text = "AJ · 🇲🇰 синхронизирано";
+      else if (still > 20) text = `AJ · почекај малку, се преведува${dots} ${done}/${total}`;
+      else if (still > 6) text = `AJ · се подготвува${dots} ${done}/${total}`;
+      else text = `AJ · ${done}/${total}`;
+      if (still > 6 && done < total) title = "Се преведува и се снима македонскиот глас. Првите реплики земаат најмногу време.";
     } else text = "AJ";
     if (btn.textContent !== text) btn.textContent = text;
     btn.title = title + (title ? "\n" : "") + "Клик: вклучи/исклучи";
