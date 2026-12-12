@@ -180,6 +180,7 @@ def _session(session: str):
 @app.get("/sessions/{session}/progress", dependencies=[Depends(require_key)])
 def progress(session: str) -> dict:
     s = _session(session)
+    queue.touch(s)
     return {"done": s.done, "total": len(s.cues), "failed": len(s.errors)}
 
 

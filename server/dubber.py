@@ -14,7 +14,8 @@ Keys include the prompt and the clip, so a prompt change in server/prep re-trans
 A second session for the same episode finds everything here and is ready at once.
 
 Queue: one worker thread, one line at a time. Order: lines someone is waiting for, then lines
-from the most recent playhead (`?at=`) onward, then every session's lines in cue order.
+of sessions in use (most recently asked about first; from the playhead `?at=` onward, then in
+cue order), then sessions nobody has asked about for IDLE seconds.
 """
 
 from __future__ import annotations
@@ -59,11 +60,13 @@ except ImportError:  # fake mode without dubbing-studio: same rule as dubbing/st
         return _Fit(FitAction.shorten, 1.0)
 
 EMOTIONS = ("neutral", "happy", "angry", "sad", "scared", "whisper")
-TRIES = int(os.environ.get("AJ_TRIES", "3"))          # voicings of a line before taking the best
+TRIES = int(os.environ.get("AJ_TRIES", "2"))          # voicings of a line before taking the best
+CHECK_MIN_WORDS = 3   # shorter lines are not checked
 MAX_CER = float(os.environ.get("AJ_MAX_CER", "0.2"))  # take check: above this, voice it again
 CONTEXT = 2        # neighbouring lines the translator sees on each side
 SLOT_EXTRA = 0.6    # a line may run this far past its cue end when the next line starts later
 FOCUS_TTL = 600     # seconds a playhead position keeps its session at the front
+IDLE = 180          # a session nobody asked about for this long waits for a free GPU
 
 
 def _key(*parts: object) -> str:
@@ -172,7 +175,9 @@ class Dubber:
         for spoken in dict.fromkeys([prep.speakable(text), text]):
             for seed in range(TRIES):
                 try:
-                    t = self.take(spoken, voice, emotion, ref, 1.0, compute, seed=seed, check=True)
+                    # Whisper misjudges very short clips ("Ох!", "Да!"): those skip the check
+                    t = self.take(spoken, voice, emotion, ref, 1.0, compute, seed=seed,
+                                  check=len(text.split()) >= CHECK_MIN_WORDS)
                 except NotCached:
                     raise
                 except Exception:  # noqa: BLE001 - OmniVoice now and then makes no audio and raises
@@ -247,6 +252,7 @@ class Session:
     waiting: dict[str, float] = field(default_factory=dict)  # cue id -> since when
     focus: float | None = None
     focus_at: float = 0.0
+    seen: float = field(default_factory=time.time)  # last request for this session
 
     def __post_init__(self) -> None:
         self.index = {c["id"]: i for i, c in enumerate(self.cues)}
@@ -296,8 +302,10 @@ class Queue:
         log.info("session %s: %d cues, %d cached", s.id, len(cues), len(s.results))
         return s
 
-    def touch(self, s: Session, cue_id: str | None, at: float | None) -> None:
+    def touch(self, s: Session, cue_id: str | None = None, at: float | None = None) -> None:
+        """Any request for a session (a line, its progress) keeps it at the front of the queue."""
         with self.cond:
+            s.seen = time.time()
             if at is not None:
                 s.focus, s.focus_at = at, time.time()
             if cue_id is not None and s.pending(cue_id):
@@ -317,17 +325,21 @@ class Queue:
                     best = (since, s, s.index[cid])
         if best:
             return best[1], best[2]
-        # 2. from the latest playhead onward
+        # 2. sessions in use (asked about in the last IDLE seconds), most recently used first:
+        #    from the playhead onward, then the rest in cue order. A page reload or an abandoned
+        #    tab leaves an old session behind; it no longer holds up the one being watched.
         now = time.time()
-        focused = sorted((s for s in self.sessions.values()
-                          if s.focus is not None and now - s.focus_at < FOCUS_TTL),
-                         key=lambda s: -s.focus_at)
-        for s in focused:
+        recent = sorted(self.sessions.values(), key=lambda s: -s.seen)
+        for s in (s for s in recent if now - s.seen < IDLE):
+            if s.focus is not None and now - s.focus_at < FOCUS_TTL:
+                for i, c in enumerate(s.cues):
+                    if c["end"] >= s.focus - 0.5 and s.pending(c["id"]):
+                        return s, i
             for i, c in enumerate(s.cues):
-                if c["end"] >= s.focus - 0.5 and s.pending(c["id"]):
+                if s.pending(c["id"]):
                     return s, i
-        # 3. everything else, oldest session first, in cue order
-        for s in sorted(self.sessions.values(), key=lambda s: s.created):
+        # 3. idle sessions, only when nothing in use needs the GPU
+        for s in recent:
             for i, c in enumerate(s.cues):
                 if s.pending(c["id"]):
                     return s, i
