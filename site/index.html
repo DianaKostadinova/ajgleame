@@ -8,6 +8,8 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
   <script src="aj.js"></script>
+  <script src="hero.js"></script>
+  <script src="https://www.youtube.com/iframe_api" async></script>
 </head>
 <body>
   <header class="top">
@@ -39,31 +41,17 @@
         <p class="note" data-i18n="hero.note">The YouTube demo runs right here in the browser, with nothing to install.</p>
       </div>
       <div class="bubble-demo">
-        <div class="screen" aria-hidden="true">
-          <div class="ht-scene">
-            <span class="ht-window"><i></i><i></i><i></i><i></i></span>
-            <span class="ht-lamp"><i></i></span>
-            <span class="ht-couch"><i class="back"></i><i class="arm l"></i><i class="arm r"></i><i class="seat"></i><i class="pillow"></i></span>
-            <span class="ht-table"><i class="mug"></i><i class="mug m2"></i><i class="steam"></i><i class="steam s2"></i></span>
-            <span class="ht-floor"></span>
-          </div>
-          <div class="sub">We were on a break!</div>
+        <div class="screen clip">
+          <div id="hero-player"></div>
+          <div class="sub" id="hero-sub" hidden></div>
         </div>
         <div class="says">
-          <div class="en" aria-hidden="true" data-i18n="bubble.en">🔇 original, muted: "We were on a break!"</div>
-          <div class="mk"><button type="button" class="hear" id="hear" data-i18n-title="bubble.hear" title="Play the Macedonian line">🔊</button> „Бевме на пауза!“</div>
+          <div class="en" id="hero-orig" data-i18n="bubble.orig">🔇 the original sound goes silent while the Macedonian line plays</div>
+          <div class="mk"><button type="button" class="hear" id="hear" data-i18n-title="bubble.hear" title="Play the clip with the Macedonian voice">🔊</button> <span id="hero-mk" data-i18n="bubble.press">Press to watch it in Macedonian</span></div>
         </div>
+        <p class="clip-credit" data-i18n="bubble.credit">Clip: Friends, from TBS's official YouTube channel. The Macedonian lines are ours.</p>
       </div>
     </div>
-    <script>
-      // The hero's speaker: the Macedonian line as our server voiced it (sounds/hero-marko.wav).
-      (function () {
-        const b = document.getElementById("hear"), a = new Audio("sounds/hero-marko.wav");
-        b.addEventListener("click", () => { a.currentTime = 0; a.play(); });
-        a.addEventListener("play", () => b.classList.add("playing"));
-        a.addEventListener("ended", () => b.classList.remove("playing"));
-      })();
-    </script>
 
     <section id="how">
       <h2 data-i18n="how.h2">How it works</h2>
