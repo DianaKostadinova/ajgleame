@@ -46,6 +46,9 @@
     } else if (m.aj === "page" && m.type === "nf-file") {
       nfLastFile = { text: m.text, url: m.url, at: Date.now(), path: location.pathname };
       log("Netflix player downloaded subtitles", m.key);
+    } else if (m.aj === "page" && m.type === "yt-pot") {
+      // The player just asked for captions (the viewer turned on CC): we can get them now.
+      if (m.videoId === titleId() && !S.session && !S.cues) kick();
     }
   });
 
@@ -103,6 +106,12 @@
   }
 
   async function youtubeCues(id, gen) {
+    // During an ad the player asks for no captions, so we could not get its token yet.
+    while (ytAdShowing()) {
+      setStatus("чекам да заврши рекламата…");
+      await sleep(1000);
+      if (gen !== S.gen) throw new Error("cancelled");
+    }
     let info = null;
     for (let i = 0; i < 20; i++) {
       info = await page("yt-tracks", {}, 2000).catch(() => null);
@@ -138,6 +147,7 @@
     lastT: null, lastWall: 0,
     progress: null, status: "",
     startingGen: -1,    // gen of the start in progress
+    retries: 0,
   };
   const byStart = () => S.cues || [];
 
@@ -150,7 +160,7 @@
 
   function resetTitle() {
     resetSession();
-    S.cues = null; S.label = ""; S.manual = false; S.title = titleId(); S.status = "";
+    S.cues = null; S.label = ""; S.manual = false; S.title = titleId(); S.status = ""; S.retries = 0;
   }
 
   let kickTimer = null;
@@ -165,7 +175,7 @@
     try {
       let cues = S.cues;
       if (!cues) {
-        setStatus("тражам титлови…");
+        setStatus("барам титлови…");
         const got = SITE === "netflix" ? await netflixCues(id, gen) : await youtubeCues(id, gen);
         if (gen !== S.gen || id !== titleId()) return;
         cues = S.cues = got.cues; S.label = got.label;
@@ -187,7 +197,11 @@
       pollProgress(gen);
     } catch (e) {
       log("start failed:", e.message);
-      if (gen === S.gen) setStatus(e.message, true);
+      if (gen === S.gen) {
+        setStatus(e.message, true);
+        // Try again a few times (the server may be waking up, captions may come later).
+        if (S.retries++ < 4) setTimeout(() => { if (gen === S.gen) kick(); }, 15000);
+      }
     } finally {
       if (S.startingGen === gen) S.startingGen = -1;
     }

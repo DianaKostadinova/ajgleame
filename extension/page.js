@@ -80,7 +80,9 @@
     try {
       const u = new URL(url, location.href);
       if (u.pathname === "/api/timedtext" && u.searchParams.get("pot")) {
+        const fresh = !ytPotUrl || new URL(ytPotUrl).searchParams.get("v") !== u.searchParams.get("v");
         ytPotUrl = u.toString();
+        if (fresh) post({ type: "yt-pot", videoId: u.searchParams.get("v") });
       }
     } catch (e) {}
   }
@@ -112,7 +114,9 @@
       const p = ytPlayer();
       let before = null;
       try { before = p.getOption("captions", "track"); } catch (e) {}
-      const wasOn = before && before.languageCode;
+      // getOption keeps the last track even with CC off; isSubtitlesOn says if they are shown.
+      let wasOn = !!(before && before.languageCode);
+      try { if (p.isSubtitlesOn) wasOn = !!p.isSubtitlesOn(); } catch (e) {}
       try {
         p.loadModule && p.loadModule("captions");
         p.setOption("captions", "track", { languageCode: lang });
