@@ -88,7 +88,9 @@
     try {
       const voices = await AJ.api("/voices");
       if (voiceMap) select.add(new Option(AJ.t("By character (auto)", "По лик (автоматски)"), AUTO));
-      for (const v of voices) select.add(new Option(v.name, v.id));
+      // voices.json names them in Macedonian ("Машки глас 1"); the English page says "Male voice 1"
+      const named = (n) => AJ.t(n.replace("Машки глас", "Male voice").replace("Женски глас", "Female voice"), n);
+      for (const v of voices) select.add(new Option(named(v.name), v.id));
       // ?voice= wins; then a "voice" a cartoon may name in videos.json; otherwise the server's
       // default, the first in voices/voices.json
       const wanted = params.get("voice") || video.voice || (voiceMap ? AUTO : null);
