@@ -9,10 +9,10 @@ Server and key: --server / --key, or AJ_SERVER / AJ_KEY (default http://localhos
 for scripts/pregenerate.py. Writes out/tune/<time>.md (a table to read) and .jsonl (to compare
 runs); out/ is not committed.
 
-/debug/translate builds the prompt with the server's copy of server/prep, so a prompt change
-reaches it only after a deploy (or a restart, when the server runs from this checkout). The
-answer is also parsed here with this checkout's parse_translation, so parsing changes show
-straight away: the "here" columns.
+The prompt comes from THIS checkout's translation_messages and goes to the server as ready-made
+"messages", so a prompt change shows straight away, with no deploy. --server-prompt uses the
+server's own copy instead (to check what is deployed). The answer is parsed here too, with this
+checkout's parse_translation.
 
 Standard library only.
 """
@@ -72,13 +72,15 @@ def pick_lines(files: list[Path], n: int) -> list[dict]:
     return [per_file[int(i * step)] for i in range(n)]
 
 
-def run(lines: list[dict], server: str, key: str) -> list[dict]:
+def run(lines: list[dict], server: str, key: str, local_prompt: bool = True) -> list[dict]:
     out = []
     for i, line in enumerate(lines, 1):
         row = dict(line)
+        body = {"text": line["text"], "before": line["before"], "after": line["after"]}
+        if local_prompt:
+            body["messages"] = prep.translation_messages(line["text"], line["before"], line["after"])
         try:
-            r = call(server, key, "POST", "/debug/translate",
-                     {"text": line["text"], "before": line["before"], "after": line["after"]})
+            r = call(server, key, "POST", "/debug/translate", body)
             row.update(raw=r["raw"], server=r["parsed"], seconds=r["seconds"])
             if i == 1:
                 row["prompt"] = r["messages"][-1]["content"]   # the prompt as the server built it
@@ -139,6 +141,8 @@ def main() -> None:
     ap.add_argument("--server", default=os.environ.get("AJ_SERVER", "http://localhost:8000"))
     ap.add_argument("--key", default=os.environ.get("AJ_KEY", ""))
     ap.add_argument("--out", type=Path, default=ROOT / "out" / "tune")
+    ap.add_argument("--server-prompt", action="store_true",
+                    help="let the server build the prompt from its deployed server/prep (default: this checkout's)")
     args = ap.parse_args()
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")   # Cyrillic on a Windows console
@@ -160,7 +164,9 @@ def main() -> None:
     if not lines:
         sys.exit("no subtitle lines found")
 
-    rows = run(lines, args.server, args.key)
+    source = "the server's deployed server/prep" if args.server_prompt else "this checkout's server/prep"
+    print(f"prompt from {source}\n")
+    rows = run(lines, args.server, args.key, local_prompt=not args.server_prompt)
     args.out.mkdir(parents=True, exist_ok=True)
     stem = args.out / time.strftime("%Y%m%d-%H%M%S")
     with open(stem.with_suffix(".jsonl"), "w", encoding="utf-8") as f:
