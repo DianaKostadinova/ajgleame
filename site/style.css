@@ -31,7 +31,7 @@ img, iframe { max-width: 100%; }
 .logo b { font-size: 22px; letter-spacing: -0.02em; }
 .logo b span { color: var(--red); }
 .logo small { color: var(--muted); }
-.logo b, .logo small { position: relative; top: -8px; }   /* the drawing sits high in its box: lift the name to its middle */
+.logo b, .logo small { position: relative; top: -4px; }   /* the drawing sits high in its box: lift the name to its middle */
 .top nav { margin-left: auto; display: flex; gap: 18px; align-items: center; }
 .top nav a { color: var(--ink); text-decoration: none; font-weight: 500; }
 .top nav a:hover { color: var(--red); }
