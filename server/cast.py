@@ -26,7 +26,11 @@ GENDERS = {"marko": "m", "petar": "m", "elena": "f", "mila": "f"}
 
 
 def speakers_file(root: Path, source: str, title_id: str) -> Path:
-    return root / "speakers" / f"{source}-{re.sub(r'[^A-Za-z0-9_-]', '_', title_id)}.json"
+    """A prepared, hand-checked file in the repo (server/speakers/, made by scripts/cast_sheet.py)
+    wins over one made on the box by scripts/diarize.py (<root>/speakers/)."""
+    name = f"{source}-{re.sub(r'[^A-Za-z0-9_-]', '_', title_id)}.json"
+    prepared = Path(__file__).resolve().parent / "speakers" / name
+    return prepared if prepared.is_file() else root / "speakers" / name
 
 
 def label(cues: list[dict], turns: list[dict]) -> int:
