@@ -138,6 +138,9 @@ footer p { margin: 4px 0; }
 
 /* how to use it */
 #use .lead { max-width: 720px; }
+.real-demo { max-width: 640px; margin: 28px auto 8px; }
+.real-demo video { display: block; width: 100%; aspect-ratio: 1124 / 844; border-radius: 12px; background: #000; box-shadow: 0 14px 40px rgba(0, 0, 0, .25); }
+.real-demo figcaption { margin-top: 8px; text-align: center; font-size: 14px; color: var(--muted); }
 .use-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 8px; }
 .use-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; display: flex; flex-direction: column; }
 .use-mock { margin-top: auto; padding-top: 16px; }
