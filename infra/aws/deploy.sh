@@ -76,6 +76,9 @@ DUB_MODEL_DIR=/opt/dub/models
 HF_HUB_ENABLE_HF_TRANSFER=1
 AJ_CACHE=/opt/aj/cache
 AJ_EXTENSION_ZIP=/opt/aj/extension.zip
+# peft (for the take check's Whisper adapter) imports TransformerEngine, which cannot find cuDNN
+# once the other models are loaded unless its folder is on the library path
+LD_LIBRARY_PATH=$(ls -d /opt/pytorch/lib/python3*/site-packages/nvidia/cudnn/lib | head -1)
 ENV
 umask 022
 # Read the model weights once, start to end, while the server loads them: with less RAM than the
