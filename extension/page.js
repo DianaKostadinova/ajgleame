@@ -1,6 +1,6 @@
 // Runs in the page's own JS world at document_start (manifest "world": "MAIN").
-// Netflix: sees the subtitle track list in the playback data the player parses,
-//          and keeps a copy of any timed-text file the player downloads.
+// Netflix: picks the English subtitle track through the player's API and keeps the
+//          timed-text file the player downloads for it.
 // YouTube: keeps the player's own /api/timedtext URL (it carries the `pot` token
 //          that YouTube now requires) and lists the caption tracks.
 // Talks to content.js with window.postMessage: {aj: "page", ...} out, {aj: "req"} in.
@@ -13,74 +13,65 @@
   const post = (msg) => window.postMessage(Object.assign({ aj: "page" }, msg), "*");
 
   // ---------- Netflix ----------
-  const nfTracks = {}; // movieId -> [{lang, name, kind, forced, none, urls: {profile: url}}]
-  const WANT_PROFILES = ["webvtt-lssdh-ios8", "dfxp-ls-sdh", "simplesdh"];
+  // Checked on netflix.com (Dec 2026): the track list no longer passes through JSON.parse
+  // on the page. The player has an API with the subtitle tracks, and downloads the
+  // selected track as an IMSC 1.1 TTML file over XHR. So: pick English through that API,
+  // keep the file the player downloads, then put the viewer's own choice back.
+  const nfFiles = []; // {movieId, key, text}
 
-  function nfUrls(dl) {
-    const out = {};
-    for (const [profile, d] of Object.entries(dl || {})) {
-      const u = (d && d.urls && d.urls[0] && (d.urls[0].url || d.urls[0])) ||
-        (d && d.downloadUrls && Object.values(d.downloadUrls)[0]);
-      if (typeof u === "string") out[profile] = u;
+  function nfPlayer() {
+    try {
+      const vp = window.netflix.appContext.state.playerApp.getAPI().videoPlayer;
+      const ids = vp.getAllPlayerSessionIds();
+      const id = ids.find((x) => /watch/.test(x)) || ids[0];
+      return id ? vp.getVideoPlayerBySessionId(id) : null;
+    } catch (e) {
+      return null;
     }
-    return out;
   }
+  const nfKey = (t) => (t ? `${t.bcp47}:${t.trackType}` : "");
+  const nfMovie = () => (location.pathname.match(/^\/watch\/(\d+)/) || [])[1] || "";
 
-  function findTimedText(obj, depth) {
-    if (!obj || typeof obj !== "object" || depth > 3) return null;
-    if (Array.isArray(obj.timedtexttracks)) return obj;
-    for (const k of ["result", "data", "manifest", "video"]) {
-      const r = findTimedText(obj[k], depth + 1);
-      if (r) return r;
-    }
-    return null;
-  }
-
-  function onNetflixData(obj) {
-    const m = findTimedText(obj, 0);
-    if (!m) return;
-    const movieId = String(m.movieId || m.viewableId || (m.video_tracks && m.video_tracks[0] && m.video_tracks[0].movieId) || "");
-    const tracks = m.timedtexttracks.map((t) => ({
-      lang: t.language || t.bcp47 || "",
-      name: t.languageDescription || t.language || "",
-      kind: t.rawTrackType || t.trackType || "",
-      forced: !!t.isForcedNarrative,
-      none: !!t.isNoneTrack,
-      urls: nfUrls(t.ttDownloadables),
-    })).filter((t) => !t.none && Object.keys(t.urls).length);
-    if (!tracks.length) return;
-    nfTracks[movieId] = tracks;
-    post({ type: "nf-tracks", movieId, tracks });
-  }
-
-  if (NETFLIX) {
-    const parse = JSON.parse;
-    JSON.parse = function () {
-      const v = parse.apply(this, arguments);
-      try { if (v && typeof v === "object") onNetflixData(v); } catch (e) {}
-      return v;
-    };
-    // Ask the manifest for the WebVTT and DFXP profiles too, so text tracks come with them.
-    const stringify = JSON.stringify;
-    JSON.stringify = function (value) {
-      try {
-        const p = value && value.params;
-        if (p && Array.isArray(p.profiles) && (p.viewableId || p.manifestVersion || p.type === "standard")) {
-          for (const pr of WANT_PROFILES) if (!p.profiles.includes(pr)) p.profiles.push(pr);
-          if ("showAllSubDubTracks" in p) p.showAllSubDubTracks = true;
-        }
-      } catch (e) {}
-      return stringify.apply(this, arguments);
-    };
-  }
-
-  // A timed-text file the Netflix player downloaded itself (fallback when no track list was seen).
+  // A timed-text file the player downloaded: remember it with the track selected right now.
   function maybeSubtitleFile(url, text) {
     if (!text || text.length < 30) return;
     const head = text.slice(0, 400);
-    if (head.startsWith("WEBVTT") || (/<tt[\s>]/.test(head) && /ttml/i.test(head))) {
-      post({ type: "nf-file", url: String(url), text });
+    if (!(head.startsWith("WEBVTT") || /<tt[\s>]/.test(head))) return;
+    let key = "";
+    try { const p = nfPlayer(); key = nfKey(p && p.getTimedTextTrack()); } catch (e) {}
+    nfFiles.push({ movieId: nfMovie(), key, text });
+    if (nfFiles.length > 6) nfFiles.shift();
+    post({ type: "nf-file", url: String(url), key, text });
+  }
+
+  async function nfSubs(movieId) {
+    let p = null;
+    for (let i = 0; i < 100; i++) { // up to 20 s for the player to come up
+      p = nfPlayer();
+      if (p && p.getTimedTextTrackList && p.getTimedTextTrackList().length) break;
+      await new Promise((r) => setTimeout(r, 200));
     }
+    if (!p) throw new Error("Netflix player not found");
+    const list = p.getTimedTextTrackList().filter((t) => !t.isNoneTrack && !t.isForcedNarrative);
+    const rank = (t) => (/^en/i.test(t.bcp47 || "") ? 0 : 10) + (t.trackType === "PRIMARY" ? 0 : 1);
+    const target = list.slice().sort((a, b) => rank(a) - rank(b))[0];
+    if (!target) throw new Error("this title has no subtitles");
+    const key = nfKey(target);
+    const label = `${target.displayName}${target.trackType === "ASSISTIVE" ? " CC" : ""}`;
+    const have = () => nfFiles.find((f) => f.movieId === movieId && f.key === key);
+    if (have()) return { text: have().text, label };
+
+    const original = p.getTimedTextTrack();
+    const n = nfFiles.length;
+    p.setTimedTextTrack(target);
+    let file = null;
+    for (let i = 0; i < 75 && !file; i++) { // up to 15 s for the download
+      await new Promise((r) => setTimeout(r, 200));
+      file = nfFiles.slice(n).find((f) => f.key === key) || have();
+    }
+    try { if (original && nfKey(original) !== key) p.setTimedTextTrack(original); } catch (e) {}
+    if (!file) throw new Error("Netflix did not download the subtitles");
+    return { text: file.text, label };
   }
 
   // ---------- YouTube ----------
@@ -185,12 +176,8 @@
     if (e.source !== window || !m || m.aj !== "req") return;
     const reply = (ok, data) => window.postMessage({ aj: "res", id: m.id, ok, data }, "*");
     try {
-      if (m.cmd === "nf-tracks") reply(true, nfTracks[m.movieId] || null);
-      else if (m.cmd === "fetch-text") {
-        const r = await origFetch(m.url);
-        if (!r.ok) throw new Error("HTTP " + r.status);
-        reply(true, await r.text());
-      } else if (m.cmd === "yt-tracks") reply(true, ytTracks());
+      if (m.cmd === "nf-subs") reply(true, await nfSubs(m.movieId));
+      else if (m.cmd === "yt-tracks") reply(true, ytTracks());
       else if (m.cmd === "yt-fetch") reply(true, await ytFetch(m.args));
       else reply(false, "unknown command");
     } catch (err) {

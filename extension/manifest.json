@@ -8,8 +8,7 @@
   "permissions": ["storage"],
   "host_permissions": [
     "https://*.trycloudflare.com/*",
-    "http://localhost:8000/*",
-    "https://*.nflxvideo.net/*"
+    "http://localhost:8000/*"
   ],
   "content_scripts": [
     {

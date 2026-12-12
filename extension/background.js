@@ -43,11 +43,6 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     switch (msg.type) {
       case "config": return config();
       case "api": return api(msg.method || "GET", msg.path, msg.body);
-      case "fetch-text": {
-        const r = await fetch(msg.url);
-        if (!r.ok) throw new Error("HTTP " + r.status);
-        return r.text();
-      }
       default: throw new Error("unknown message " + msg.type);
     }
   })().then(

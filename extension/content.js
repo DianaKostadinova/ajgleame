@@ -34,8 +34,7 @@
     });
   }
 
-  // Things page.js saw on Netflix: track lists per movie, and timed-text files.
-  const nfTracks = {};
+  // The last timed-text file page.js saw the Netflix player download.
   let nfLastFile = null;
   window.addEventListener("message", (e) => {
     const m = e.data;
@@ -44,13 +43,9 @@
       const p = pending.get(m.id);
       pending.delete(m.id);
       m.ok ? p.resolve(m.data) : p.reject(new Error(m.data));
-    } else if (m.aj === "page" && m.type === "nf-tracks") {
-      nfTracks[m.movieId] = m.tracks;
-      log("Netflix subtitle tracks for", m.movieId, m.tracks.map((t) => t.lang + ":" + t.kind));
-      if (m.movieId === titleId()) kick();
     } else if (m.aj === "page" && m.type === "nf-file") {
       nfLastFile = { text: m.text, url: m.url, at: Date.now(), path: location.pathname };
-      log("Netflix player downloaded a subtitle file", m.url.slice(0, 80));
+      log("Netflix player downloaded subtitles", m.key);
     }
   });
 
@@ -88,38 +83,23 @@
     !!document.querySelector("#movie_player.ad-showing, #movie_player.ad-interrupting");
 
   // ---------- getting cues ----------
-  const RANK_PROFILE = ["webvtt-lssdh-ios8", "dfxp-ls-sdh", "simplesdh", "imsc1.1", "dfxp-ls-sdh-v2"];
-
   async function netflixCues(id, gen) {
-    // 1) Track list from the playback data (seen by page.js), English first.
-    let tracks = nfTracks[id];
-    if (!tracks) tracks = await page("nf-tracks", { movieId: id }, 2000).catch(() => null);
-    for (let i = 0; !tracks && i < 30 && gen === S.gen; i++) {
-      await sleep(500);
-      tracks = nfTracks[id];
+    // page.js picks English through the player and hands back the file the player downloaded.
+    try {
+      const got = await page("nf-subs", { movieId: id }, 40000);
+      if (gen !== S.gen) throw new Error("cancelled");
+      const cues = AJSubs.parseSubtitles(got.text);
+      if (cues.length) return { cues, label: got.label };
+    } catch (e) {
+      if (gen !== S.gen) throw e;
+      log("Netflix subtitles via the player failed:", e.message);
     }
-    if (tracks && tracks.length) {
-      const usable = tracks.filter((t) => !t.forced && RANK_PROFILE.some((p) => t.urls[p]));
-      const score = (t) => (/^en/i.test(t.lang) ? 0 : 10) + (/cc|closed|assistive/i.test(t.kind) ? 1 : 0);
-      usable.sort((a, b) => score(a) - score(b));
-      for (const t of usable) {
-        const profile = RANK_PROFILE.find((p) => t.urls[p]);
-        const url = t.urls[profile];
-        try {
-          const text = await page("fetch-text", { url }).catch(() => bg({ type: "fetch-text", url }));
-          const cues = AJSubs.parseSubtitles(text);
-          if (cues.length) return { cues, label: `${t.name} (${profile})` };
-        } catch (e) {
-          log("track failed", t.lang, profile, e.message);
-        }
-      }
-    }
-    // 2) The file the player downloaded itself, if it was for this page.
+    // Otherwise whatever subtitle file the player downloaded on this page.
     if (nfLastFile && nfLastFile.path === location.pathname) {
       const cues = AJSubs.parseSubtitles(nfLastFile.text);
-      if (cues.length) return { cues, label: "player's subtitle file" };
+      if (cues.length) return { cues, label: "subtitles on screen" };
     }
-    throw new Error("no subtitles found: turn on English subtitles, or load a file from the popup");
+    throw new Error("no subtitles found: turn on subtitles, or load a file from the popup");
   }
 
   async function youtubeCues(id, gen) {
