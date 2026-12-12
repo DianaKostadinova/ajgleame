@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+<meta charset="utf-8">
+<style>
+  body { font: 13px system-ui, sans-serif; width: 300px; margin: 12px; color: #222; }
+  h1 { font-size: 16px; margin: 0 0 10px; display: flex; justify-content: space-between; align-items: center; }
+  label { display: block; margin: 8px 0 2px; color: #555; font-size: 12px; }
+  input[type=text], input[type=password], select { width: 100%; box-sizing: border-box; padding: 5px; font: inherit; }
+  .row { display: flex; gap: 6px; margin-top: 10px; }
+  button { flex: 1; padding: 6px; font: inherit; cursor: pointer; }
+  #status { margin-top: 10px; font-size: 12px; color: #555; min-height: 16px; }
+  .ok { color: #1a7f37 !important; } .bad { color: #c62828 !important; }
+  .switch { font-size: 13px; color: #222; display: flex; gap: 6px; align-items: center; margin: 0; }
+  hr { border: 0; border-top: 1px solid #ddd; margin: 12px 0 4px; }
+</style>
+</head>
+<body>
+  <h1>AJgleame <label class="switch"><input type="checkbox" id="enabled"> вклучено</label></h1>
+
+  <label for="server">Сервер</label>
+  <input type="text" id="server" spellcheck="false">
+  <label for="key">Демо клуч</label>
+  <input type="password" id="key" spellcheck="false">
+  <label for="voice">Глас</label>
+  <select id="voice"><option value="">(се вчитува…)</option></select>
+
+  <div class="row">
+    <button id="save">Зачувај</button>
+    <button id="reset" title="Врати ги вредностите од config.json">Стандардно</button>
+  </div>
+  <div id="status"></div>
+
+  <hr>
+  <label for="file">Титлови рачно (.vtt, .ttml, .dfxp, .xml, .srt) за отворениот таб</label>
+  <input type="file" id="file" accept=".vtt,.ttml,.dfxp,.xml,.srt,text/vtt,application/ttml+xml">
+
+  <script src="subtitles.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
