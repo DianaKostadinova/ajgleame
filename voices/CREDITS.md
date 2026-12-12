@@ -13,10 +13,7 @@ keeps this table up to date.
 
 | Voice | Emotion | Dataset row | Source | Speaker | License |
 |---|---|---|---|---|---|
-| ana | neutral | `own` | own recording | `team` | AJgleame team |
-| ana | happy | `own` | own recording | `team` | AJgleame team |
-| ana | angry | `own` | own recording | `team` | AJgleame team |
-| ana | sad | `own` | own recording | `team` | AJgleame team |
-| ana | scared | `own` | own recording | `team` | AJgleame team |
-| ana | whisper | `own` | own recording | `team` | AJgleame team |
+| elena | neutral | `doniraj_e12d030a` | doniraj | `d2874a275fe0` | CC-BY-4.0 |
 | marko | neutral | `doniraj_8d62869a` | doniraj | `327866c65e87` | CC-BY-4.0 |
+| mila | neutral | `doniraj_b12986e9` | doniraj | `ea054d5f552c` | CC-BY-4.0 |
+| petar | neutral | `doniraj_02ff0820` | doniraj | `42645357a11f` | CC-BY-4.0 |
