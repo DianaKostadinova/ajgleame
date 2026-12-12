@@ -30,6 +30,7 @@ img, iframe { max-width: 100%; }
 .logo .mark { width: 144px; height: 60px; }
 .top nav a, .top nav .status { white-space: nowrap; }
 @media (max-width: 1000px) { .logo small { display: none; } }
+@media (max-width: 1100px) { .top nav .hide-sm { display: none; } }
 .lang { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
 .lang button { border: 0; background: transparent; font: inherit; font-size: 13px; font-weight: 700; padding: 4px 10px; color: var(--muted); cursor: pointer; }
 .lang button[aria-pressed="true"] { background: var(--red); color: #fff; }
@@ -69,7 +70,8 @@ img, iframe { max-width: 100%; }
 
 .bubble-demo { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 22px; box-shadow: 0 10px 30px rgba(60, 30, 0, .07); }
 .bubble-demo .screen { aspect-ratio: 16/9; border-radius: 12px; background: linear-gradient(135deg, #ffe08a, #ff9f6e 55%, #d7141a); position: relative; overflow: hidden; }
-.bubble-demo .screen .sub { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); background: rgba(0,0,0,.72); color: #fff; padding: 6px 12px; border-radius: 6px; font-size: 14px; white-space: nowrap; }
+.bubble-demo .screen .ht-scene { border-radius: 12px; }
+.bubble-demo .screen .sub { z-index: 1; position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); background: rgba(0,0,0,.72); color: #fff; padding: 6px 12px; border-radius: 6px; font-size: 14px; white-space: nowrap; }
 .bubble-demo .screen .sun { position: absolute; width: 90px; height: 90px; border-radius: 50%; background: var(--sun); top: 18px; right: 22px; box-shadow: 0 0 0 14px rgba(255, 210, 63, .35); }
 .bubble-demo .says { margin-top: 14px; display: grid; gap: 8px; font-size: 15px; }
 .bubble-demo .says div { padding: 8px 12px; border-radius: 10px; }
