@@ -1,8 +1,8 @@
 # AJgleame: shared context
 
-We're building AJgleame at a hackathon tonight: near-real-time Macedonian dubbing of cartoons. A web page (later also a Chrome extension) plays a YouTube video, sends its English subtitles to our server, and plays Macedonian speech for each line in sync, with the original sound turned down.
+We're building AJgleame at a hackathon tonight: Macedonian dubbing for cartoons on Netflix. A Chrome extension reads the subtitle file Netflix already downloads for the episode, sends the lines to our server, and plays a Macedonian voice for each line in sync, with Netflix's own sound turned down. YouTube works the same way. A website offers the extension download and a YouTube demo page that judges can try with nothing installed.
 
-The models run on an AWS GPU box (g6e.xlarge, 48 GB GPU): Vezilka's Macedonian Gemma (`vezilka-ai/mk-gemma-4-e4b-it`) translates, and OmniVoice (`h-gajdov/omnivoice-mk-all-full-lr1e-5`) speaks. Judges open a public Cloudflare quick tunnel link to the box.
+The models run on an AWS GPU box (g6e.xlarge, 48 GB GPU): Vezilka's Macedonian Gemma (`vezilka-ai/mk-gemma-4-e4b-it`) translates, and OmniVoice (`h-gajdov/omnivoice-mk-all-full-lr1e-5`) speaks. One FastAPI server on the box serves the API and the website, and a Cloudflare quick tunnel gives it a public `https://….trycloudflare.com` link.
 
 ## Folders and owners
 
@@ -10,27 +10,33 @@ Edit only your own folder.
 
 | Folder | Owner | What |
 | --- | --- | --- |
-| `server/` | Diana | FastAPI app, models, deploy, tunnel |
+| `server/`, `infra/`, `scripts/` | Diana | FastAPI app, models, background dubbing, cache, deploy, tunnel |
 | `server/prep/` | Teammate 3 | Cleaning, translation prompt, emotion, speakable text. Diana commits stubs in the first hour; after that it is Teammate 3's. |
-| `voices/` | Teammate 3 | Reference clips |
-| `demo/` | Teammate 2 | The judges' page |
-| `demo/videos/` | Teammate 3 | Subtitle files and `videos.json` |
-| `extension/` | Teammate 2 | Stretch goal |
+| `voices/` | Teammate 3 | Reference clips, one per emotion per voice |
+| `site/` | Teammate 3 | Landing page with the extension download, YouTube demo page, `site/videos/` subtitle files |
+| `extension/` | Teammate 2 | Chrome extension: Netflix first, then YouTube |
 
 Commit small and push to `main` often. Pull before you push.
 
 ## API
 
-Every request carries `?key=<demo key>`.
+Every request carries the demo key, as `?key=<demo key>` or the header `X-AJ-Key`.
 
 ```
-POST /sessions {"lang": "mk", "voice": "<voice id>", "cues": [{"id": "c1", "start": 12.4, "end": 14.9, "text": "Where are you going?"}]}
-  -> {"session": "s_8f2a"}
-GET /sessions/{session}/cues/{cue_id}
-  -> {"text": "<Macedonian line>", "emotion": "neutral", "seconds": 1.8, "wav": "<base64 WAV>"}   (waits until the audio is ready)
+POST /sessions {"source": "netflix" or "youtube", "title_id": "<Netflix or YouTube video id>",
+                "lang": "mk", "voice": "<voice id>",
+                "cues": [{"id": "c1", "start": 12.4, "end": 14.9, "text": "Where are you going?"}]}
+  -> {"session": "s_8f2a", "cached": 0}
+     The server then dubs the whole session in the background, in cue order.
+     Lines already dubbed for the same voice come from the cache, so a second viewing is instant.
+GET /sessions/{session}/cues/{cue_id}?at=<playhead seconds>
+  -> {"text": "<Macedonian line>", "emotion": "neutral", "seconds": 1.8, "wav": "<base64 WAV>"}
+     Waits until the audio is ready. `at` moves the cues near the playhead to the front of the queue.
+GET /sessions/{session}/progress -> {"done": 120, "total": 340}
 GET /health -> {"models": "loading" or "ready", "fake": true or false}
 GET /voices -> [{"id": "<voice id>", "name": "..."}]
-GET / -> the demo page (demo/ served as static files)
+GET /extension.zip -> the extension, packed by Diana's deploy script
+GET / -> the website (site/ served as static files)
 ```
 
 Fake mode (`DUB_FAKE=1`) returns babble of the right length and runs on any laptop: `pip install fastapi uvicorn`, then `uvicorn server.app:app --port 8000` from the repo root.
@@ -48,3 +54,7 @@ reference_clip(voice: str, emotion: str) -> str | None   # path to a WAV in voic
 ```
 
 Emotions: neutral, happy, angry, sad, scared, whisper.
+
+## Installing the extension tonight
+
+There is no Chrome Web Store listing yet (review takes days). Download `extension.zip` from the website, unzip it, open `chrome://extensions`, turn on Developer mode, click "Load unpacked" and pick the folder. Then paste the server link and the demo key into the extension's popup.
