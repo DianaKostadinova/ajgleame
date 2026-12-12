@@ -5,7 +5,9 @@ One line:  prep.translation_messages -> translator -> prep.parse_translation
 
 Cache (one JSON file per key under <cache>/<engine>/):
     tr/     translator answer, keyed by the exact chat messages and the model
-    takes/  voiced take {wav, seconds}, keyed by (speakable text, voice, emotion, ref clip, speed)
+    takes/  voiced take {wav, seconds}, keyed by (speakable text, voice, emotion, the clip's content
+            (WAV + its .txt), speed)
+    refs/   content-addressed copies of the reference clips, which the voice model reads
 Keys include the prompt and the clip, so a prompt change in server/prep re-translates by itself.
 A second session for the same episode finds everything here and is ready at once.
 
@@ -73,6 +75,7 @@ class Dubber:
         self.root = cache_dir / engine.name
         (self.root / "tr").mkdir(parents=True, exist_ok=True)
         (self.root / "takes").mkdir(parents=True, exist_ok=True)
+        self._clips: dict[tuple, tuple[str, str]] = {}
 
     # --- cache ---------------------------------------------------------------------------
     def _get(self, kind: str, key: str) -> dict | None:
@@ -104,9 +107,39 @@ class Dubber:
         self._put("tr", key, {"raw": raw})
         return raw
 
+    def clip(self, ref: str | None) -> tuple[str | None, str | None]:
+        """(content-addressed copy of the reference clip, its hash). The hash covers the WAV and
+        the .txt next to it, so re-recording a clip at the same path gives new takes. The copy
+        (refs/<hash>.wav + .txt) is what the voice model gets, since dubbing-studio's OmniVoice
+        wrapper also caches by the clip's path."""
+        if not ref:
+            return None, None
+        src = Path(ref)
+        st = src.stat()
+        txt = src.with_suffix(".txt")
+        tst = txt.stat() if txt.is_file() else None
+        memo = (str(src), st.st_mtime_ns, st.st_size, tst and tst.st_mtime_ns, tst and tst.st_size)
+        hit = self._clips.get(memo)
+        if hit:
+            return hit
+        wav_bytes = src.read_bytes()
+        txt_bytes = txt.read_bytes() if tst else b""
+        digest = hashlib.sha1(wav_bytes + b"\0" + txt_bytes).hexdigest()[:16]
+        copy = self.root / "refs" / f"{digest}.wav"
+        if not copy.is_file():
+            copy.parent.mkdir(parents=True, exist_ok=True)
+            if txt_bytes:
+                copy.with_suffix(".txt").write_bytes(txt_bytes)
+            tmp = copy.with_suffix(f".{secrets.token_hex(3)}.tmp")
+            tmp.write_bytes(wav_bytes)
+            tmp.replace(copy)
+        self._clips[memo] = (str(copy), digest)
+        return self._clips[memo]
+
     def take(self, text: str, voice: str, emotion: str, ref: str | None, speed: float,
              compute: bool = True) -> dict:
-        key = _key(getattr(self.engine, "tts_id", self.engine.name), text, voice, emotion, ref, round(speed, 3))
+        ref, clip_hash = self.clip(ref)
+        key = _key(getattr(self.engine, "tts_id", self.engine.name), text, voice, emotion, clip_hash, round(speed, 3))
         hit = self._get("takes", key)
         if hit is not None:
             return hit

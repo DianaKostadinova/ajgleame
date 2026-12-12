@@ -121,10 +121,16 @@ class NewSession(BaseModel):
     cues: list[Cue] = Field(min_length=1, max_length=5000)
 
 
+class ChatMessage(BaseModel):
+    role: Literal["system", "user", "assistant"]
+    content: str = Field(max_length=20000)
+
+
 class DebugTranslate(BaseModel):
-    text: str = Field(min_length=1, max_length=2000)
+    text: str = Field("", max_length=2000)
     before: list[str] = []
     after: list[str] = []
+    messages: list[ChatMessage] | None = Field(None, min_length=1, max_length=40)
 
 
 def _voices() -> list[dict]:
@@ -203,10 +209,17 @@ async def cue(session: str, cue_id: str, at: float | None = None) -> dict:
 
 @app.post("/debug/translate", dependencies=[Depends(require_key)])
 def debug_translate(body: DebugTranslate) -> dict:
-    """The translator's raw answer for one line, uncached, for tuning the prompt in server/prep."""
+    """The translator's raw answer for one line, uncached, for tuning the prompt in server/prep.
+    With "messages", those exact chat messages go to the model instead of
+    prep.translation_messages(text, before, after), so a prompt can be tried without a deploy."""
+    if body.messages is None and not body.text.strip():
+        raise HTTPException(422, 'give "text" or "messages"')
     if not ready.is_set():
         raise HTTPException(503, f"models are {state['models']}")
-    messages = prep.translation_messages(body.text, body.before, body.after)
+    if body.messages is not None:
+        messages = [m.model_dump() for m in body.messages]
+    else:
+        messages = prep.translation_messages(body.text, body.before, body.after)
     t = time.time()
     with engine.lock:
         raw = engine.translate_raw(messages)

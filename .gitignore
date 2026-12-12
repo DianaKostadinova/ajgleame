@@ -7,5 +7,6 @@ dist/
 out/
 models/
 *.wav
+!voices/**/*.wav
 *.mp3
 extension/config.json
