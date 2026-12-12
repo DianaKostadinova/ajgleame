@@ -24,8 +24,10 @@ img, iframe { max-width: 100%; }
 
 /* header */
 .top { border-bottom: 1px solid var(--line); background: var(--card); }
-.top .wrap { display: flex; align-items: center; gap: 16px; height: 60px; }
-.logo { display: flex; align-items: baseline; gap: 10px; text-decoration: none; color: var(--ink); }
+.top .wrap { display: flex; align-items: center; gap: 16px; height: 76px; }
+.logo { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); }
+.logo img { display: block; }
+.logo .mark { width: 144px; height: 60px; }
 .logo b { font-size: 22px; letter-spacing: -0.02em; }
 .logo b span { color: var(--red); }
 .logo small { color: var(--muted); }
@@ -120,4 +122,5 @@ footer p { margin: 4px 0; }
   .hero, .install, .demo { grid-template-columns: 1fr; }
   .steps { grid-template-columns: 1fr; }
   .top nav .hide-sm { display: none; }
+  .logo small { display: none; }
 }

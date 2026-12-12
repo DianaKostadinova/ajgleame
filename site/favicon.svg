@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="324 54 312 324" role="img" aria-label="AJgleame">
+  <!-- AJgleame icon: the embroidered tree from the logo, with a few big stitches -->
+  <g id="crown">
+    <circle cx="480" cy="165" r="62" fill="#B8111A"/>
+    <circle cx="402" cy="178" r="46" fill="#D7141A"/>
+    <circle cx="452" cy="122" r="50" fill="#D7141A"/>
+    <circle cx="520" cy="118" r="52" fill="#D7141A"/>
+    <circle cx="562" cy="182" r="46" fill="#D7141A"/>
+    <circle cx="436" cy="216" r="34" fill="#B8111A"/>
+    <circle cx="526" cy="216" r="34" fill="#B8111A"/>
+  </g>
+  <g stroke="#FFD23F" stroke-width="7" stroke-linecap="round">
+    <path d="M436 110l14 14M450 110l-14 14M500 100l14 14M514 100l-14 14M392 168l14 14M406 168l-14 14M556 170l14 14M570 170l-14 14"/>
+  </g>
+  <g fill="none" stroke="#1D1B22" stroke-linecap="round">
+    <path stroke-width="22" d="M480 372 C 478 330, 484 290, 480 240"/>
+    <path stroke-width="12" d="M480 372 C 465 368, 447 366, 430 368 M480 372 C 495 368, 513 366, 530 368"/>
+    <path stroke-width="12" d="M480 252 C 470 222, 440 202, 410 180 M480 248 C 485 212, 470 172, 455 132 M480 248 C 490 208, 505 168, 515 128 M480 252 C 495 227, 525 207, 555 186"/>
+  </g>
+</svg>

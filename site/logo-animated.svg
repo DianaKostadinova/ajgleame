@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 960 400" role="img" aria-label="AJgleame: English words go into an embroidered tree and come out as Macedonian">
+  <!-- AJgleame logo. English goes into the tree, Macedonian comes out. One 5 s loop: every
+       animation shares dur="5s" and places itself in the loop with keyTimes. -->
+  <defs>
+    <pattern id="stitch" width="18" height="18" patternUnits="userSpaceOnUse">
+      <path d="M5 5l8 8M13 5l-8 8" stroke="#FFD23F" stroke-width="2.4" stroke-linecap="round"/>
+    </pattern>
+    <path id="words" d="M232 244 C 296 226, 368 300, 432 364"/>
+    <path id="p1" d="M432 366 C 452 366, 472 370, 480 358 C 482 320, 478 285, 480 252 C 470 222, 440 202, 410 180"/>
+    <path id="p2" d="M528 366 C 508 366, 488 370, 480 358 C 482 320, 478 285, 480 248 C 485 212, 470 172, 455 132"/>
+    <path id="p3" d="M432 366 C 452 366, 472 370, 480 358 C 482 320, 478 285, 480 248 C 490 208, 505 168, 515 128"/>
+    <path id="p4" d="M528 366 C 508 366, 488 370, 480 358 C 482 320, 478 285, 480 252 C 495 227, 525 207, 555 186"/>
+  </defs>
+
+  <!-- the speaker: a black silhouette like the speaking-head emoji, nodding while it talks -->
+  <g fill="#1D1B22">
+    <g>
+      <animateTransform attributeName="transform" type="rotate" dur="5s" repeatCount="indefinite" values="0 125 330;-3 125 330;1 125 330;-2.5 125 330;0 125 330;0 125 330" keyTimes="0;0.06;0.12;0.18;0.26;1"/>
+      <path d="M100 304 L98 256 C66 240 56 196 64 162 C74 116 118 90 162 96 C200 102 218 132 214 162 C213 174 215 184 221 194 L236 215 C238 221 232 225 224 225 C224 230 226 234 224 238 C220 240 218 243 222 247 C224 253 222 259 216 263 C210 275 198 281 185 281 C171 281 159 277 150 272 L150 304 Z"/>
+    </g>
+    <path d="M24 372 C28 332 64 308 110 300 L152 300 C196 308 224 332 230 372 Z"/>
+  </g>
+  <g fill="none" stroke="#D7141A" stroke-width="5" stroke-linecap="round" class="anim-only">
+    <path d="M240 232 q10 12 0 24">
+      <animate attributeName="opacity" dur="5s" repeatCount="indefinite" values="0;1;0;1;0;0" keyTimes="0;0.05;0.1;0.15;0.22;1"/>
+    </path>
+    <path d="M254 222 q16 22 0 44">
+      <animate attributeName="opacity" dur="5s" repeatCount="indefinite" values="0;0;1;0;1;0;0" keyTimes="0;0.03;0.08;0.13;0.18;0.24;1"/>
+    </path>
+  </g>
+
+  <!-- English flies from the mouth into the roots, as one word, and melts into the tree -->
+  <g font-family="'Segoe UI', Arial, sans-serif" font-size="40" font-weight="800" fill="#D7141A" class="anim-only">
+    <text x="0" y="14" text-anchor="middle" opacity="0">Hello!<animateMotion dur="5s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.03;0.3;1" calcMode="linear"><mpath xlink:href="#words"/></animateMotion><animate attributeName="opacity" dur="5s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.03;0.06;0.24;0.31;1"/><animateTransform attributeName="transform" type="scale" additive="sum" dur="5s" repeatCount="indefinite" values="0.4;0.4;1;1;0.2;0.2" keyTimes="0;0.03;0.08;0.2;0.31;1"/></text>
+  </g>
+
+  <!-- the embroidered tree: red crown with yellow cross-stitches; it sways gently -->
+  <g id="tree">
+  <animateTransform attributeName="transform" type="rotate" dur="5s" repeatCount="indefinite" values="0 480 372;1.6 480 372;-1.6 480 372;1.2 480 372;0 480 372" keyTimes="0;0.25;0.5;0.75;1"/>
+  <g id="crown">
+    <circle cx="480" cy="165" r="62" fill="#B8111A"><animate attributeName="r" dur="5s" repeatCount="indefinite" values="62;62;69;62;62" keyTimes="0;0.46;0.50;0.560;1"/></circle>
+    <circle cx="402" cy="178" r="46" fill="#D7141A"><animate attributeName="r" dur="5s" repeatCount="indefinite" values="46;46;53;46;46" keyTimes="0;0.47;0.51;0.570;1"/></circle>
+    <circle cx="452" cy="122" r="50" fill="#D7141A"><animate attributeName="r" dur="5s" repeatCount="indefinite" values="50;50;57;50;50" keyTimes="0;0.50;0.54;0.600;1"/></circle>
+    <circle cx="520" cy="118" r="52" fill="#D7141A"><animate attributeName="r" dur="5s" repeatCount="indefinite" values="52;52;59;52;52" keyTimes="0;0.53;0.57;0.630;1"/></circle>
+    <circle cx="562" cy="182" r="46" fill="#D7141A"><animate attributeName="r" dur="5s" repeatCount="indefinite" values="46;46;53;46;46" keyTimes="0;0.56;0.60;0.660;1"/></circle>
+    <circle cx="436" cy="216" r="34" fill="#B8111A"><animate attributeName="r" dur="5s" repeatCount="indefinite" values="34;34;41;34;34" keyTimes="0;0.49;0.53;0.590;1"/></circle>
+    <circle cx="526" cy="216" r="34" fill="#B8111A"><animate attributeName="r" dur="5s" repeatCount="indefinite" values="34;34;41;34;34" keyTimes="0;0.55;0.59;0.650;1"/></circle>
+  </g>
+  <g fill="url(#stitch)" opacity="0.55">
+    <circle cx="480" cy="165" r="62"/>
+    <circle cx="402" cy="178" r="46"/>
+    <circle cx="452" cy="122" r="50"/>
+    <circle cx="520" cy="118" r="52"/>
+    <circle cx="562" cy="182" r="46"/>
+    <circle cx="436" cy="216" r="34"/>
+    <circle cx="526" cy="216" r="34"/>
+    <animate attributeName="opacity" dur="5s" repeatCount="indefinite" values="0.55;0.55;1;1;0.55;0.55" keyTimes="0;0.42;0.5;0.62;0.72;1"/>
+  </g>
+  <g fill="none" stroke="#1D1B22" stroke-linecap="round">
+    <path stroke-width="16" d="M480 372 C 478 330, 484 290, 480 240"/>
+    <path stroke-width="8" d="M480 372 C 465 368, 447 366, 430 368 M480 372 C 495 368, 513 366, 530 368"/>
+    <path stroke-width="8" d="M480 252 C 470 222, 440 202, 410 180 M480 248 C 485 212, 470 172, 455 132 M480 248 C 490 208, 505 168, 515 128 M480 252 C 495 227, 525 207, 555 186"/>
+  </g>
+
+  <!-- the words travel through the tree as light, with a soft glow -->
+  <g fill="#FFD23F" class="anim-only">
+    <circle r="9" opacity="0"><animateMotion dur="5s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.24;0.48;1" calcMode="linear"><mpath xlink:href="#p1"/></animateMotion><animate attributeName="opacity" dur="5s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.24;0.26;0.46;0.5;1"/></circle>
+    <circle r="9" opacity="0"><animateMotion dur="5s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.28;0.52;1" calcMode="linear"><mpath xlink:href="#p2"/></animateMotion><animate attributeName="opacity" dur="5s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.28;0.3;0.5;0.54;1"/></circle>
+    <circle r="9" opacity="0"><animateMotion dur="5s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.31;0.55;1" calcMode="linear"><mpath xlink:href="#p3"/></animateMotion><animate attributeName="opacity" dur="5s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.31;0.33;0.53;0.57;1"/></circle>
+    <circle r="9" opacity="0"><animateMotion dur="5s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.34;0.58;1" calcMode="linear"><mpath xlink:href="#p4"/></animateMotion><animate attributeName="opacity" dur="5s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.34;0.36;0.56;0.6;1"/></circle>
+      <circle r="20" opacity="0" fill-opacity="0.35"><animateMotion dur="5s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.24;0.48;1" calcMode="linear"><mpath xlink:href="#p1"/></animateMotion><animate attributeName="opacity" dur="5s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.24;0.26;0.46;0.5;1"/></circle><circle r="20" opacity="0" fill-opacity="0.35"><animateMotion dur="5s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.28;0.52;1" calcMode="linear"><mpath xlink:href="#p2"/></animateMotion><animate attributeName="opacity" dur="5s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.28;0.3;0.5;0.54;1"/></circle><circle r="20" opacity="0" fill-opacity="0.35"><animateMotion dur="5s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.31;0.55;1" calcMode="linear"><mpath xlink:href="#p3"/></animateMotion><animate attributeName="opacity" dur="5s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.31;0.33;0.53;0.57;1"/></circle><circle r="20" opacity="0" fill-opacity="0.35"><animateMotion dur="5s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.34;0.58;1" calcMode="linear"><mpath xlink:href="#p4"/></animateMotion><animate attributeName="opacity" dur="5s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.34;0.36;0.56;0.6;1"/></circle>
+  </g>
+
+  </g>
+
+  <!-- Macedonian comes out of the crown -->
+  <!-- Macedonian flies out of the crown, letter by letter -->
+  <defs><path id="out0" d="M535 165 Q 590 70, 640 212"/><path id="out1" d="M535 165 Q 612 76, 680 212"/><path id="out2" d="M535 165 Q 634 82, 722 212"/><path id="out3" d="M535 165 Q 656 88, 764 212"/><path id="out4" d="M535 165 Q 678 94, 802 212"/><path id="out5" d="M535 165 Q 700 100, 842 212"/><path id="out6" d="M535 165 Q 722 106, 884 212"/></defs>
+  <g font-family="'Segoe UI', Arial, sans-serif" font-size="64" font-weight="800" fill="#1D1B22" class="anim-only">
+    <text x="0" y="0" opacity="0">З<animateMotion dur="5s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.60;0.70;1" calcMode="spline" keySplines="0 0 1 1;0.2 0.7 0.3 1;0 0 1 1"><mpath xlink:href="#out0"/></animateMotion><animate attributeName="opacity" dur="5s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.60;0.62;0.93;0.98;1"/><animateTransform attributeName="transform" type="scale" additive="sum" dur="5s" repeatCount="indefinite" values="0.3;0.3;1.25;1;1" keyTimes="0;0.60;0.70;0.74;1"/></text><text x="0" y="0" opacity="0">д<animateMotion dur="5s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.63;0.73;1" calcMode="spline" keySplines="0 0 1 1;0.2 0.7 0.3 1;0 0 1 1"><mpath xlink:href="#out1"/></animateMotion><animate attributeName="opacity" dur="5s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.63;0.65;0.93;0.98;1"/><animateTransform attributeName="transform" type="scale" additive="sum" dur="5s" repeatCount="indefinite" values="0.3;0.3;1.25;1;1" keyTimes="0;0.63;0.73;0.77;1"/></text><text x="0" y="0" opacity="0">р<animateMotion dur="5s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.66;0.76;1" calcMode="spline" keySplines="0 0 1 1;0.2 0.7 0.3 1;0 0 1 1"><mpath xlink:href="#out2"/></animateMotion><animate attributeName="opacity" dur="5s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.66;0.68;0.93;0.98;1"/><animateTransform attributeName="transform" type="scale" additive="sum" dur="5s" repeatCount="indefinite" values="0.3;0.3;1.25;1;1" keyTimes="0;0.66;0.76;0.80;1"/></text><text x="0" y="0" opacity="0">а<animateMotion dur="5s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.69;0.79;1" calcMode="spline" keySplines="0 0 1 1;0.2 0.7 0.3 1;0 0 1 1"><mpath xlink:href="#out3"/></animateMotion><animate attributeName="opacity" dur="5s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.69;0.71;0.93;0.98;1"/><animateTransform attributeName="transform" type="scale" additive="sum" dur="5s" repeatCount="indefinite" values="0.3;0.3;1.25;1;1" keyTimes="0;0.69;0.79;0.83;1"/></text><text x="0" y="0" opacity="0">в<animateMotion dur="5s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.72;0.82;1" calcMode="spline" keySplines="0 0 1 1;0.2 0.7 0.3 1;0 0 1 1"><mpath xlink:href="#out4"/></animateMotion><animate attributeName="opacity" dur="5s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.72;0.74;0.93;0.98;1"/><animateTransform attributeName="transform" type="scale" additive="sum" dur="5s" repeatCount="indefinite" values="0.3;0.3;1.25;1;1" keyTimes="0;0.72;0.82;0.86;1"/></text><text x="0" y="0" opacity="0">о<animateMotion dur="5s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.75;0.85;1" calcMode="spline" keySplines="0 0 1 1;0.2 0.7 0.3 1;0 0 1 1"><mpath xlink:href="#out5"/></animateMotion><animate attributeName="opacity" dur="5s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.75;0.77;0.93;0.98;1"/><animateTransform attributeName="transform" type="scale" additive="sum" dur="5s" repeatCount="indefinite" values="0.3;0.3;1.25;1;1" keyTimes="0;0.75;0.85;0.89;1"/></text><text x="0" y="0" opacity="0">!<animateMotion dur="5s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.78;0.88;1" calcMode="spline" keySplines="0 0 1 1;0.2 0.7 0.3 1;0 0 1 1"><mpath xlink:href="#out6"/></animateMotion><animate attributeName="opacity" dur="5s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.78;0.80;0.93;0.98;1"/><animateTransform attributeName="transform" type="scale" additive="sum" dur="5s" repeatCount="indefinite" values="0.3;0.3;1.25;1;1" keyTimes="0;0.78;0.88;0.92;1"/></text>
+  </g>
+  <g class="anim-only"><path d="M628 108l3 9 9 3-9 3-3 9-3-9-9-3 9-3z" fill="#FFD23F" opacity="0"><animate attributeName="opacity" dur="5s" repeatCount="indefinite" values="0;0;1;0;0" keyTimes="0;0.74;0.78;0.88;1"/></path><path d="M930 116l3 9 9 3-9 3-3 9-3-9-9-3 9-3z" fill="#FFD23F" opacity="0"><animate attributeName="opacity" dur="5s" repeatCount="indefinite" values="0;0;1;0;0" keyTimes="0;0.76;0.80;0.90;1"/></path><path d="M912 246l3 9 9 3-9 3-3 9-3-9-9-3 9-3z" fill="#FFD23F" opacity="0"><animate attributeName="opacity" dur="5s" repeatCount="indefinite" values="0;0;1;0;0" keyTimes="0;0.78;0.82;0.92;1"/></path><path d="M690 250l3 9 9 3-9 3-3 9-3-9-9-3 9-3z" fill="#FFD23F" opacity="0"><animate attributeName="opacity" dur="5s" repeatCount="indefinite" values="0;0;1;0;0" keyTimes="0;0.80;0.84;0.94;1"/></path><path d="M790 92l3 9 9 3-9 3-3 9-3-9-9-3 9-3z" fill="#FFD23F" opacity="0"><animate attributeName="opacity" dur="5s" repeatCount="indefinite" values="0;0;1;0;0" keyTimes="0;0.82;0.86;0.96;1"/></path></g>
+</svg>

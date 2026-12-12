@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 960 400" role="img" aria-label="AJgleame">
+  <!-- AJgleame logo, still version (the animated one is logo-animated.svg). -->
+  <defs>
+    <pattern id="stitch" width="18" height="18" patternUnits="userSpaceOnUse">
+      <path d="M5 5l8 8M13 5l-8 8" stroke="#FFD23F" stroke-width="2.4" stroke-linecap="round"/>
+    </pattern>
+    <path id="words" d="M232 244 C 296 226, 368 300, 432 364"/>
+    <path id="p1" d="M432 366 C 452 366, 472 370, 480 358 C 482 320, 478 285, 480 252 C 470 222, 440 202, 410 180"/>
+    <path id="p2" d="M528 366 C 508 366, 488 370, 480 358 C 482 320, 478 285, 480 248 C 485 212, 470 172, 455 132"/>
+    <path id="p3" d="M432 366 C 452 366, 472 370, 480 358 C 482 320, 478 285, 480 248 C 490 208, 505 168, 515 128"/>
+    <path id="p4" d="M528 366 C 508 366, 488 370, 480 358 C 482 320, 478 285, 480 252 C 495 227, 525 207, 555 186"/>
+  </defs>
+  <!-- the speaker: a black silhouette like the speaking-head emoji, nodding while it talks -->
+  <g fill="#1D1B22">
+    <g>
+      <path d="M100 304 L98 256 C66 240 56 196 64 162 C74 116 118 90 162 96 C200 102 218 132 214 162 C213 174 215 184 221 194 L236 215 C238 221 232 225 224 225 C224 230 226 234 224 238 C220 240 218 243 222 247 C224 253 222 259 216 263 C210 275 198 281 185 281 C171 281 159 277 150 272 L150 304 Z"/>
+    </g>
+    <path d="M24 372 C28 332 64 308 110 300 L152 300 C196 308 224 332 230 372 Z"/>
+  </g>
+  <!-- English flies from the mouth into the roots, as one word, and melts into the tree -->
+  <!-- the embroidered tree: red crown with yellow cross-stitches; it sways gently -->
+  <g id="tree">
+  <g id="crown">
+    <circle cx="480" cy="165" r="62" fill="#B8111A"/>
+    <circle cx="402" cy="178" r="46" fill="#D7141A"/>
+    <circle cx="452" cy="122" r="50" fill="#D7141A"/>
+    <circle cx="520" cy="118" r="52" fill="#D7141A"/>
+    <circle cx="562" cy="182" r="46" fill="#D7141A"/>
+    <circle cx="436" cy="216" r="34" fill="#B8111A"/>
+    <circle cx="526" cy="216" r="34" fill="#B8111A"/>
+  </g>
+  <g fill="url(#stitch)" opacity="0.55">
+    <circle cx="480" cy="165" r="62"/>
+    <circle cx="402" cy="178" r="46"/>
+    <circle cx="452" cy="122" r="50"/>
+    <circle cx="520" cy="118" r="52"/>
+    <circle cx="562" cy="182" r="46"/>
+    <circle cx="436" cy="216" r="34"/>
+    <circle cx="526" cy="216" r="34"/>
+  </g>
+  <g fill="none" stroke="#1D1B22" stroke-linecap="round">
+    <path stroke-width="16" d="M480 372 C 478 330, 484 290, 480 240"/>
+    <path stroke-width="8" d="M480 372 C 465 368, 447 366, 430 368 M480 372 C 495 368, 513 366, 530 368"/>
+    <path stroke-width="8" d="M480 252 C 470 222, 440 202, 410 180 M480 248 C 485 212, 470 172, 455 132 M480 248 C 490 208, 505 168, 515 128 M480 252 C 495 227, 525 207, 555 186"/>
+  </g>
+  <!-- the words travel through the tree as light, with a soft glow -->
+  </g>
+  <!-- Macedonian comes out of the crown -->
+  <!-- Macedonian flies out of the crown, letter by letter -->
+  <defs><path id="out0" d="M535 165 Q 590 70, 640 212"/><path id="out1" d="M535 165 Q 612 76, 680 212"/><path id="out2" d="M535 165 Q 634 82, 722 212"/><path id="out3" d="M535 165 Q 656 88, 764 212"/><path id="out4" d="M535 165 Q 678 94, 802 212"/><path id="out5" d="M535 165 Q 700 100, 842 212"/><path id="out6" d="M535 165 Q 722 106, 884 212"/></defs>
+    <text x="640" y="212" font-family="'Segoe UI', Arial, sans-serif" font-size="64" font-weight="800" fill="#1D1B22">Здраво!</text>
+  <g fill="none" stroke="#D7141A" stroke-width="5" stroke-linecap="round"><path d="M240 232 q10 12 0 24"/><path d="M254 222 q16 22 0 44"/></g>
+</svg>
