@@ -64,6 +64,8 @@ EMOTIONS = ("neutral", "happy", "angry", "sad", "scared", "whisper")
 TRIES = int(os.environ.get("AJ_TRIES", "2"))          # voicings of a line before taking the best
 CHECK_MIN_WORDS = 3   # shorter lines are not checked
 MAX_CER = float(os.environ.get("AJ_MAX_CER", "0.2"))  # take check: above this, voice it again
+# "best" sessions (the site's demo cartoons, voiced once and kept): more takes, stricter check
+BEST_TRIES, BEST_MIN_WORDS, BEST_MAX_CER = 4, 2, 0.12
 CONTEXT = 2        # neighbouring lines the translator sees on each side
 SLOT_EXTRA = 0.6    # a line may run this far past its cue end when the next line starts later
 FOCUS_TTL = 600     # seconds a playhead position keeps its session at the front
@@ -174,24 +176,27 @@ class Dubber:
         self._put("takes", key, hit)
         return hit
 
-    def voiced(self, text: str, voice: str, emotion: str, ref: str | None, compute: bool) -> dict | None:
+    def voiced(self, text: str, voice: str, emotion: str, ref: str | None, compute: bool,
+               best_mode: bool = False) -> dict | None:
         """The best checked take of a line at normal speed, or None when OmniVoice cannot voice it.
         A take the check hears as garbled (cer > MAX_CER) is voiced again with another seed, up to
         TRIES times; the plain text (no stress marks) is the last resort."""
+        tries, min_words, max_cer = ((BEST_TRIES, BEST_MIN_WORDS, BEST_MAX_CER) if best_mode
+                                     else (TRIES, CHECK_MIN_WORDS, MAX_CER))
         best = None
         for spoken in dict.fromkeys([prep.speakable(text), text]):
-            for seed in range(TRIES):
+            for seed in range(tries):
                 try:
                     # Whisper misjudges very short clips ("Ох!", "Да!"): those skip the check
                     t = self.take(spoken, voice, emotion, ref, 1.0, compute, seed=seed,
-                                  check=len(text.split()) >= CHECK_MIN_WORDS)
+                                  check=len(text.split()) >= min_words)
                 except NotCached:
                     raise
                 except Exception:  # noqa: BLE001 - OmniVoice now and then makes no audio and raises
                     log.exception("voicing %r (seed %d) failed", spoken, seed)
                     continue
                 t = {**t, "spoken": spoken}
-                if t.get("cer") is None or t["cer"] <= MAX_CER:
+                if t.get("cer") is None or t["cer"] <= max_cer:
                     return t
                 if best is None or t["cer"] < best["cer"]:
                     best = t
@@ -200,7 +205,7 @@ class Dubber:
         return best
 
     def dub(self, line: str, before: list[str], after: list[str], slot: float, voice: str,
-            compute: bool = True, gender: str | None = None) -> dict:
+            compute: bool = True, gender: str | None = None, best: bool = False) -> dict:
         """{text, emotion, seconds, wav (path), cer}. With compute=False, raises NotCached unless
         every step is already on disk."""
         # the speaker's gender, for Macedonian past tense and adjectives, once prep takes it
@@ -211,7 +216,7 @@ class Dubber:
         if not text.strip():
             return {"text": "", "emotion": emotion, "seconds": 0.0, "wav": None}
         ref = prep.reference_clip(voice, emotion)
-        take = self.voiced(text, voice, emotion, ref, compute)
+        take = self.voiced(text, voice, emotion, ref, compute, best)
         if take is None:
             return {"text": text, "emotion": emotion, "seconds": 0.0, "wav": None}
         fit = decide_fit(take["seconds"], slot, self.engine.max_stretch)
@@ -223,7 +228,7 @@ class Dubber:
                 {"role": "user", "content": f"That is too long to say in {slot:.1f} seconds. Give a shorter "
                                             f"version of the same line, at most {words} words, in the same form."}]
             text2, _ = self._parse(self.raw_translation(shorter, compute))
-            take2 = self.voiced(text2, voice, emotion, ref, compute) if text2.strip() else None
+            take2 = self.voiced(text2, voice, emotion, ref, compute, best) if text2.strip() else None
             if take2 is not None and take2["seconds"] < take["seconds"]:
                 text, take = text2, take2
                 fit = decide_fit(take["seconds"], slot, self.engine.max_stretch)
@@ -260,6 +265,7 @@ class Session:
     running: set[str] = field(default_factory=set)
     waiting: dict[str, float] = field(default_factory=dict)  # cue id -> since when
     focus: float | None = None
+    best: bool = False  # demo cartoon: voiced with more care (BEST_*)
     focus_at: float = 0.0
     seen: float = field(default_factory=time.time)  # last request for this session
 
@@ -295,13 +301,13 @@ class Queue:
         self.cond = threading.Condition()
         threading.Thread(target=self._work, name="gpu-worker", daemon=True).start()
 
-    def add(self, voice: str, cues: list[dict]) -> Session:
-        s = Session(id="s_" + secrets.token_hex(4), voice=voice, cues=cues)
+    def add(self, voice: str, cues: list[dict], best: bool = False) -> Session:
+        s = Session(id="s_" + secrets.token_hex(4), voice=voice, cues=cues, best=best)
         for i, cue in enumerate(cues):  # whatever is on disk already is ready right away
             before, after, slot = s.context(i)
             try:
                 s.results[cue["id"]] = self.dubber.dub(cue["text"], before, after, slot, cue.get("voice") or voice,
-                                                       compute=False, gender=cue.get("gender"))
+                                                       compute=False, gender=cue.get("gender"), best=best)
             except NotCached:
                 pass
             except Exception:  # noqa: BLE001 - a bad cache entry: dub it again
@@ -369,7 +375,7 @@ class Queue:
             before, after, slot = s.context(i)
             try:
                 result = self.dubber.dub(cue["text"], before, after, slot, cue.get("voice") or s.voice,
-                                         gender=cue.get("gender"))
+                                         gender=cue.get("gender"), best=s.best)
                 error = None
             except Exception as e:  # noqa: BLE001 - one bad line must not stop the episode
                 log.exception("dubbing %s/%s failed", s.id, cue["id"])

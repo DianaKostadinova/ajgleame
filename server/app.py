@@ -161,6 +161,15 @@ def voices() -> list[dict]:
     return _voices()
 
 
+def _demo_ids() -> set[str]:
+    """The site's demo cartoons (site/videos/videos.json): voiced with more care, see dubber.BEST_*."""
+    import json
+    try:
+        return {v["youtube"] for v in json.loads((ROOT / "site" / "videos" / "videos.json").read_text(encoding="utf-8"))}
+    except (OSError, ValueError, KeyError, TypeError):
+        return set()
+
+
 @app.post("/sessions", dependencies=[Depends(require_key)])
 def new_session(body: NewSession) -> dict:
     ids = [c.id for c in body.cues]
@@ -178,7 +187,7 @@ def new_session(body: NewSession) -> dict:
         for c in cues:  # one voice for everyone (the speaker's gender still reaches the translator)
             c.pop("speaker", None)
     roles = cast.assign(cues, voices_, voice, body.cast)
-    s = queue.add(voice, cues)
+    s = queue.add(voice, cues, best=body.source == "youtube" and body.title_id in _demo_ids())
     s.source, s.title_id, s.roles = body.source, body.title_id, roles
     log.info("session %s is %s %s, voice %s, %d speakers (%d lines from the speakers file)",
              s.id, body.source, body.title_id, voice, len(roles), labelled)

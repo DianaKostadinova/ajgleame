@@ -275,3 +275,13 @@ footer p { margin: 4px 0; }
   .top nav .hide-sm { display: none; }
   .logo small { display: none; }
 }
+
+/* demo cartoons on the landing page */
+.demos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 8px 0 12px; }
+.demo-card { display: block; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+  overflow: hidden; text-decoration: none; color: var(--ink); transition: transform .15s, box-shadow .15s; }
+.demo-card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(29, 27, 34, .12); }
+.demo-card img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+.demo-card span { display: block; padding: 12px 14px; font-weight: 600; }
+.demo-card span::before { content: "▶ "; color: var(--red); }
+@media (max-width: 760px) { .demos { grid-template-columns: 1fr; } }
