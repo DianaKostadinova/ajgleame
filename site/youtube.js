@@ -83,10 +83,11 @@
     }
   }
 
-  async function loadVoices() {
+  async function loadVoices(retry) {
     const select = $("voice");
     try {
       const voices = await AJ.api("/voices");
+      select.innerHTML = "";
       if (voiceMap) select.add(new Option(AJ.t("By character (auto)", "По лик (автоматски)"), AUTO));
       // voices.json names them in Macedonian ("Машки глас 1"); the English page says "Male voice 1"
       const named = (n) => AJ.t(n.replace("Машки глас", "Male voice").replace("Женски глас", "Female voice"), n);
@@ -97,9 +98,11 @@
       if (wanted && (voices.some((v) => v.id === wanted) || (wanted === AUTO && voiceMap))) select.value = wanted;
       defaultVoice = voices.length ? voices[0].id : null;
     } catch (e) {
-      select.add(new Option(AJ.t("Default", "Основен"), ""));
+      // the server is starting or out of reach: say so, and ask again in 5 s
+      if (!select.options.length) select.add(new Option(AJ.t("Default", "Основен"), ""));
+      setTimeout(() => loadVoices(true), 5000);
     }
-    select.addEventListener("change", () => startSession());
+    if (!retry) select.addEventListener("change", () => startSession());
   }
 
   function showLine(cue, line) {
