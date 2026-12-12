@@ -38,6 +38,7 @@ _NOTES = "♪♫♬♩#"
 _SONG = re.compile(rf"^[{_NOTES}].*$|^.*[{_NOTES}]$")             # sung lines: ♪ la la ♪
 _SPEAKER_DASH = re.compile(r"^\s*[-–—]+\s*")                     # "- Where?" dialogue dashes
 _SPEAKER_NAME = re.compile(r"^[A-Z][A-Z0-9 .'&-]{0,24}:\s+")      # "SPONGEBOB: Hi" (all caps only)
+_CAPS_SOUND = re.compile(r"^[A-Z][A-Z']*(?: [A-Z][A-Z']*)+$")     # BBC style: "THEY SCREAM" ("HELP!" stays)
 _END = re.compile(r"""[.!?…]["'”’»)]*$""")
 _ELLIPSIS_END = re.compile(r"(\.\.\.|…)\s*$")
 _ELLIPSIS_START = re.compile(r"^\s*(\.\.\.|…)\s*")
@@ -54,6 +55,8 @@ def _clean_line(line: str) -> str:
     line = _SPEAKER_DASH.sub("", line.strip())   # "(laughs) - Hi" leaves a dash behind
     line = _SPEAKER_NAME.sub("", line)
     line = " ".join(line.split())
+    if _CAPS_SOUND.match(line):
+        return ""
     return "" if not re.search(r"\w", line) else line
 
 
@@ -73,7 +76,7 @@ def _continues(prev: dict, nxt: dict) -> bool:
 
 
 def clean_cues(cues: list[dict]) -> list[dict]:
-    """Strip markup, sound descriptions ([music], (laughs)), sung lines (♪ ... ♪), speaker dashes
+    """Strip markup, sound descriptions ([music], (laughs), THEY GASP), sung lines (♪ ... ♪), speaker dashes
     and ALL-CAPS speaker names; drop empty cues; sort by start; merge a sentence split across two
     cues (less than MERGE_GAP apart). Every other field of a cue is kept; a merged cue keeps the
     first cue's fields and takes the last cue's end."""

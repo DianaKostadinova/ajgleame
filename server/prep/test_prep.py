@@ -35,6 +35,16 @@ class CleanCues(unittest.TestCase):
         self.assertEqual(texts(out), ["That's funny.", "Wait what?"])
         self.assertEqual([c["id"] for c in out], ["c5", "c6"])
 
+    def test_drops_caps_sound_descriptions(self):
+        out = clean_cues([
+            cue("c1", 0, 1, "THEY SCREAM"),
+            cue("c2", 2, 3, "Huh?!\nNORRIE PANTS"),
+            cue("c3", 4, 5, "HELP!"),
+            cue("c4", 6, 7, "[Dashi] Look out!"),
+            cue("c5", 8, 9, "I don't think so,&nbsp;Kwazii."),
+        ])
+        self.assertEqual(texts(out), ["Huh?!", "HELP!", "Look out!", "I don't think so, Kwazii."])
+
     def test_strips_markup_dashes_and_speaker_names(self):
         out = clean_cues([
             cue("c1", 0, 1, "<i>Where are you going?</i>"),
