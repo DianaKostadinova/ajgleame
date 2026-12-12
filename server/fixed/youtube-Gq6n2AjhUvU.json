@@ -1,0 +1,122 @@
+[
+ {
+  "at": 12.72,
+  "en": "You want to go to bed now?",
+  "mk": "Сакаш да одиш на спиење сега?",
+  "emotion": "neutral"
+ },
+ {
+  "at": 17.64,
+  "en": "La-la-la-la-la-la-la...",
+  "mk": "Ла-ла-ла-ла-ла!",
+  "emotion": "happy"
+ },
+ {
+  "at": 19.68,
+  "en": "la-la-la-la-la-la-la-la!",
+  "mk": "Ла-ла-ла-ла-ла-ла!",
+  "emotion": "happy"
+ },
+ {
+  "at": 24.2,
+  "en": "Aaaaargh! Eeeeeek!",
+  "mk": "Аааа! Иииик!",
+  "emotion": "scared"
+ },
+ {
+  "at": 33.04,
+  "en": "You don't want your pyjamas now?",
+  "mk": "Сега не сакаш пижами?",
+  "emotion": "neutral"
+ },
+ {
+  "at": 39.16,
+  "en": "La-la-la-la-la-la-la, / la-la-la-la-la-la-la-la.",
+  "mk": "Ла-ла-ла-ла-ла, ла-ла-ла-ла!",
+  "emotion": "happy"
+ },
+ {
+  "at": 43.68,
+  "en": "Huh?! Aaaaargh!",
+  "mk": "А?! Аааа!",
+  "emotion": "scared"
+ },
+ {
+  "at": 53.44,
+  "en": "You don't want a glass of milk? / You want a story? Good idea.",
+  "mk": "Не сакаш млеко? Сакаш приказна? Добра идеја.",
+  "emotion": "neutral"
+ },
+ {
+  "at": 58.52,
+  "en": "La-la-la-la-la-la-la, / la-la-la-la-la-la-la-la.",
+  "mk": "Ла-ла-ла-ла-ла, ла-ла-ла-ла!",
+  "emotion": "happy"
+ },
+ {
+  "at": 63.44,
+  "en": "Huh?! Arrrrgh!",
+  "mk": "А?! Аааа!",
+  "emotion": "scared"
+ },
+ {
+  "at": 69.8,
+  "en": "Spider! Spider! Me and Za-Za / saw a big spider!",
+  "mk": "Пајак! Пајак! Јас и За-За видовме голем пајак!",
+  "emotion": "scared"
+ },
+ {
+  "at": 81.76,
+  "en": "Is it as big as an apple?",
+  "mk": "Голем ли е како јаболко?",
+  "emotion": "neutral"
+ },
+ {
+  "at": 87.2,
+  "en": "Bigger!",
+  "mk": "Поголем!",
+  "emotion": "happy"
+ },
+ {
+  "at": 88.64,
+  "en": "Big as a teddy?",
+  "mk": "Голем како мече?",
+  "emotion": "neutral"
+ },
+ {
+  "at": 91.88,
+  "en": "Bigger!",
+  "mk": "Поголем!",
+  "emotion": "happy"
+ },
+ {
+  "at": 93.4,
+  "en": "As big as a bed?",
+  "mk": "Голем како кревет?",
+  "emotion": "neutral"
+ },
+ {
+  "at": 96.32,
+  "en": "Bigger! / BOING!",
+  "mk": "Поголем!",
+  "emotion": "happy"
+ },
+ {
+  "at": 98.28,
+  "en": "As big as a house?",
+  "mk": "Голем како куќа?",
+  "emotion": "neutral"
+ },
+ {
+  "at": 105.08,
+  "en": "Bigger!",
+  "mk": "Поголем!",
+  "emotion": "happy"
+ },
+ {
+  "at": 106.64,
+  "en": "THEY GASP / ALL: Duggee, Duggee!",
+  "mk": "Дуги, Дуги!",
+  "emotion": "happy"
+ }
+]

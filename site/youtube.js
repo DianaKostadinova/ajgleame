@@ -288,114 +288,9 @@
   function onState(e) {
     if (e.data === YT.PlayerState.PLAYING) audio.resume();
     else if (e.data === YT.PlayerState.PAUSED || e.data === YT.PlayerState.BUFFERING) audio.suspend();
-    else if (e.data === YT.PlayerState.ENDED) { stopLine(); if (learning) finishLearning(); }
+    else if (e.data === YT.PlayerState.ENDED) { stopLine(); }
   }
 
-  // ---- learning the voices ---------------------------------------------------------------------
-  // "Научи ги гласовите": the page records its own tab's sound (the user shares it) while the
-  // cartoon plays once, measures the pitch of the original voice during every subtitle line and
-  // keeps, in this browser, which voice fits each line: low -> Marko, higher -> Elena, highest ->
-  // Mila. Only the pitch is kept, never the sound. Same thresholds as voices/speakers.py.
-
-  const MAN_BELOW = 165, WOMAN_BELOW = 265;
-  const learnKey = () => "aj_voices_" + video.youtube;
-  let learning = null;
-
-  function learnt() {
-    try {
-      const map = JSON.parse(localStorage.getItem(learnKey()) || "null");
-      return map && Object.keys(map).length ? map : null;
-    } catch (e) { return null; }
-  }
-
-  /** Pitch in Hz of one frame (16 kHz), or 0 when it is quiet or not a voice. */
-  function pitch(f) {
-    let e = 0, mean = 0;
-    for (let i = 0; i < f.length; i++) mean += f[i];
-    mean /= f.length;
-    for (let i = 0; i < f.length; i++) { f[i] -= mean; e += f[i] * f[i]; }
-    if (Math.sqrt(e / f.length) < 0.01) return 0;
-    let best = 0, lag = 0;
-    for (let k = 32; k <= 229; k++) {               // 500 .. 70 Hz
-      let ac = 0;
-      for (let i = 0; i + k < f.length; i++) ac += f[i] * f[i + k];
-      if (ac > best) { best = ac; lag = k; }
-    }
-    return best / e > 0.45 ? 16000 / lag : 0;
-  }
-
-  async function toggleLearning() {
-    if (learning) return finishLearning();
-    if (dubbing) await toggleDubbing();
-    let stream;
-    try {
-      say(AJ.t("In Chrome's window pick this tab and turn on \"Share tab audio\".", "Во прозорецот на Chrome избери го ова јазиче и вклучи „Share tab audio“."));
-      stream = await navigator.mediaDevices.getDisplayMedia({
-        video: true, audio: true, preferCurrentTab: true, selfBrowserSurface: "include", systemAudio: "exclude",
-      });
-    } catch (e) {
-      say(AJ.t("No sound shared, so nothing was learnt.", "Звукот не е споделен, па ништо не е научено."));
-      return;
-    }
-    stream.getVideoTracks().forEach((t) => t.stop());
-    if (!stream.getAudioTracks().length) {
-      say(AJ.t("The tab's sound was not shared: try again and turn on \"Share tab audio\".", "Звукот на јазичето не е споделен: пробај пак и вклучи „Share tab audio“."));
-      return;
-    }
-    const ctx = new AudioContext();
-    const src = ctx.createMediaStreamSource(stream);
-    const proc = ctx.createScriptProcessor(4096, 1, 1);
-    const step = Math.max(1, Math.round(ctx.sampleRate / 16000));
-    const frames = [];                               // [player time, Hz]
-    let buf = [];
-    proc.onaudioprocess = (ev) => {
-      if (player.getPlayerState() !== YT.PlayerState.PLAYING) { buf = []; return; }
-      const t = playerTime() - 4096 / ctx.sampleRate;
-      const x = ev.inputBuffer.getChannelData(0);
-      for (let i = 0; i < x.length; i += step) buf.push(x[i]);
-      while (buf.length >= 640) {                    // 40 ms frames every 10 ms
-        frames.push([t, pitch(Float32Array.from(buf.slice(0, 640)))]);
-        buf = buf.slice(160);
-      }
-    };
-    src.connect(proc);
-    proc.connect(ctx.destination);                   // a ScriptProcessor only runs when connected
-    learning = { stream, ctx, frames };
-    $("learn").textContent = AJ.t("■ Done", "■ Готово");
-    player.setVolume(FULL);
-    player.seekTo(0, true);
-    player.playVideo();
-    say(AJ.t("Listening… let the cartoon play to the end (or press Done).", "Слушам… остави го цртанот до крај (или кликни Готово)."));
-  }
-
-  function finishLearning() {
-    const { stream, ctx, frames } = learning;
-    learning = null;
-    stream.getTracks().forEach((t) => t.stop());
-    ctx.close();
-    $("learn").textContent = AJ.t("🎧 Learn the voices", "🎧 Научи ги гласовите");
-    const map = {}, counts = { marko: 0, elena: 0, mila: 0 };
-    for (const c of cues) {
-      const hz = frames.filter(([t, f]) => f > 0 && t >= c.start && t <= c.end).map(([, f]) => f).sort((a, b) => a - b);
-      if (hz.length < 15) continue;                  // music, a noise, a whisper: the default voice
-      const f0 = hz[hz.length >> 1];
-      const v = f0 < MAN_BELOW ? "marko" : f0 < WOMAN_BELOW ? "elena" : "mila";
-      map[String(Math.round(c.start * 1000))] = v;
-      counts[v]++;
-    }
-    const n = Object.keys(map).length;
-    if (!n) { say(AJ.t("No voices heard: was the cartoon's sound on and shared?", "Не се слушнаа гласови: дали звукот на цртанот беше вклучен и споделен?")); return; }
-    localStorage.setItem(learnKey(), JSON.stringify(map));
-    voiceMap = map;
-    const select = $("voice");
-    if (![...select.options].some((o) => o.value === AUTO)) select.add(new Option(AJ.t("By character (auto)", "По лик (автоматски)"), AUTO), 0);
-    select.value = AUTO;
-    say(AJ.t(`Learnt ${n} of ${cues.length} lines: Marko ${counts.marko}, Elena ${counts.elena}, Mila ${counts.mila}. Press Start dubbing.`,
-              `Научени ${n} од ${cues.length} реплики: Марко ${counts.marko}, Елена ${counts.elena}, Мила ${counts.mila}. Кликни Почни синхронизација.`));
-    player.pauseVideo();
-    player.seekTo(0, true);
-    startSession();
-  }
 
   // ---- start -----------------------------------------------------------------------------------
 
@@ -459,10 +354,7 @@
       const res = await fetch(AJ.withKey(`videos/${encodeURIComponent(video.youtube)}.voices.json`));
       if (res.ok) voiceMap = await res.json();
     } catch (e) { voiceMap = null; }
-    if (!voiceMap) voiceMap = learnt();
     await loadVoices();
-    $("learn").disabled = !navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia;
-    $("learn").addEventListener("click", toggleLearning);
     $("start").addEventListener("click", toggleDubbing);
     await startSession();
     setInterval(tick, 50);

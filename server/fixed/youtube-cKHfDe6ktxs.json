@@ -1,0 +1,122 @@
+[
+ {
+  "at": 4.125,
+  "en": "Doing alright, Coba?",
+  "mk": "Добро си, Коба?",
+  "emotion": "neutral"
+ },
+ {
+  "at": 14.666,
+  "en": "But if we can't go forward, / how will we get to the sea?",
+  "mk": "Ако не можеме напред, како ќе стигнеме до морето?",
+  "emotion": "neutral"
+ },
+ {
+  "at": 21.0,
+  "en": "Looks like we go up.",
+  "mk": "Изгледа треба нагоре.",
+  "emotion": "neutral"
+ },
+ {
+  "at": 29.5,
+  "en": "Incredible. / These caves have dry sections, too.",
+  "mk": "Неверојатно. Пештериве имаат и суви делови.",
+  "emotion": "happy"
+ },
+ {
+  "at": 58.333,
+  "en": "This part of the cave / is full of little berries.",
+  "mk": "Овој дел од пештерата е полн со мали бобинки.",
+  "emotion": "neutral"
+ },
+ {
+  "at": 65.708,
+  "en": "Captain, look at all those vines.",
+  "mk": "Капетане, види ги сите овие лијани.",
+  "emotion": "neutral"
+ },
+ {
+  "at": 68.833,
+  "en": "Those aren't vines, Peso.",
+  "mk": "Тоа не се лијани, Песо.",
+  "emotion": "neutral"
+ },
+ {
+  "at": 75.166,
+  "en": "They must have grown through holes / in the rocks to reach the water.",
+  "mk": "Пораснале низ дупките во карпите за да стигнат до водата.",
+  "emotion": "neutral"
+ },
+ {
+  "at": 87.333,
+  "en": "They're perfect / for swinging over these stalagmites.",
+  "mk": "Одлични се за лулање над сталагмитите.",
+  "emotion": "happy"
+ },
+ {
+  "at": 106.125,
+  "en": "That's it, Peso.",
+  "mk": "Така, Песо!",
+  "emotion": "happy"
+ },
+ {
+  "at": 133.958,
+  "en": "Uh, oh. We're lost. Read the map.",
+  "mk": "Ох, не. Се изгубивме. Прочитај ја мапата.",
+  "emotion": "neutral"
+ },
+ {
+  "at": 155.833,
+  "en": "Any luck, Vegimals?",
+  "mk": "Најдовте ли нешто, Вегимали?",
+  "emotion": "neutral"
+ },
+ {
+  "at": 159.166,
+  "en": "No, I mean have you seen any sign / of Peso and the Captain?",
+  "mk": "Не, мислам, дали видовте трага од Песо и Капетанот?",
+  "emotion": "neutral"
+ },
+ {
+  "at": 165.666,
+  "en": "Well, I guess we'll just have / to keep looking until--",
+  "mk": "Па, ќе мора да бараме сè додека...",
+  "emotion": "neutral"
+ },
+ {
+  "at": 195.708,
+  "en": "Ooh. Hoo, hoo. Found it.",
+  "mk": "Оо. Ху-ху. Го најдов!",
+  "emotion": "happy"
+ },
+ {
+  "at": 225.958,
+  "en": "Cap's Octo Compass!",
+  "mk": "Октокомпасот на Кап!",
+  "emotion": "happy"
+ },
+ {
+  "at": 227.75,
+  "en": "-Cheepa! / -Way to go, Codish!",
+  "mk": "Чипа! Браво, Кодиш!",
+  "emotion": "happy"
+ },
+ {
+  "at": 229.958,
+  "en": "That's what was sending out the signal.",
+  "mk": "Тоа го праќаше сигналот.",
+  "emotion": "neutral"
+ },
+ {
+  "at": 232.666,
+  "en": "But how did it end up here?",
+  "mk": "Ама како завршил тука?",
+  "emotion": "neutral"
+ },
+ {
+  "at": 236.583,
+  "en": "Uh, oh!",
+  "mk": "Ох-ох!",
+  "emotion": "scared"
+ }
+]

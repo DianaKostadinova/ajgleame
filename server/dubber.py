@@ -205,14 +205,19 @@ class Dubber:
         return best
 
     def dub(self, line: str, before: list[str], after: list[str], slot: float, voice: str,
-            compute: bool = True, gender: str | None = None, best: bool = False) -> dict:
+            compute: bool = True, gender: str | None = None, best: bool = False,
+            fixed: dict | None = None) -> dict:
         """{text, emotion, seconds, wav (path), cer}. With compute=False, raises NotCached unless
         every step is already on disk."""
         # the speaker's gender, for Macedonian past tense and adjectives, once prep takes it
         extra = {"gender": gender} if gender and _TAKES_GENDER else {}
-        messages = prep.translation_messages(line, before, after, **extra)
-        raw = self.raw_translation(messages, compute)
-        text, emotion = self._parse(raw)
+        if fixed is not None:  # checked by hand (server/fixed/): no translator, never rewritten
+            messages, raw = None, None
+            text, emotion = fixed.get("mk", ""), fixed.get("emotion") or "neutral"
+        else:
+            messages = prep.translation_messages(line, before, after, **extra)
+            raw = self.raw_translation(messages, compute)
+            text, emotion = self._parse(raw)
         if not text.strip():
             return {"text": "", "emotion": emotion, "seconds": 0.0, "wav": None}
         ref = prep.reference_clip(voice, emotion)
@@ -220,7 +225,7 @@ class Dubber:
         if take is None:
             return {"text": text, "emotion": emotion, "seconds": 0.0, "wav": None}
         fit = decide_fit(take["seconds"], slot, self.engine.max_stretch)
-        if fit.action == FitAction.shorten:
+        if fit.action == FitAction.shorten and fixed is None:
             # too long even spoken faster: ask the translator once for a shorter line
             words = max(1, int(len(text.split()) * slot / take["seconds"] * 0.9))
             shorter = messages + [
@@ -307,7 +312,8 @@ class Queue:
             before, after, slot = s.context(i)
             try:
                 s.results[cue["id"]] = self.dubber.dub(cue["text"], before, after, slot, cue.get("voice") or voice,
-                                                       compute=False, gender=cue.get("gender"), best=best)
+                                                       compute=False, gender=cue.get("gender"), best=best,
+                                                       fixed=cue.get("fixed"))
             except NotCached:
                 pass
             except Exception:  # noqa: BLE001 - a bad cache entry: dub it again
@@ -375,7 +381,7 @@ class Queue:
             before, after, slot = s.context(i)
             try:
                 result = self.dubber.dub(cue["text"], before, after, slot, cue.get("voice") or s.voice,
-                                         gender=cue.get("gender"), best=s.best)
+                                         gender=cue.get("gender"), best=s.best, fixed=cue.get("fixed"))
                 error = None
             except Exception as e:  # noqa: BLE001 - one bad line must not stop the episode
                 log.exception("dubbing %s/%s failed", s.id, cue["id"])

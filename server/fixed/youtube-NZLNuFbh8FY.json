@@ -1,0 +1,200 @@
+[
+ {
+  "at": 0.0,
+  "en": "Captain Barnacles and Peso / could be anywhere.",
+  "mk": "Капетанот Барнаклс и Песо може да се било каде.",
+  "emotion": "neutral"
+ },
+ {
+  "at": 5.75,
+  "en": "So let's go find 'em. / Everybody, hang on to your hats!",
+  "mk": "Ајде да ги најдеме. Сите, држете се!",
+  "emotion": "happy"
+ },
+ {
+  "at": 16.25,
+  "en": "You got it,&nbsp;Dashi.",
+  "mk": "Важи, Даши.",
+  "emotion": "neutral"
+ },
+ {
+  "at": 23.791,
+  "en": "Easy, Kwazii. / You've got to be extra careful in here.",
+  "mk": "Полека, Квази. Тука мора да внимаваш.",
+  "emotion": "neutral"
+ },
+ {
+  "at": 26.916,
+  "en": "Don't worry about me,&nbsp;Dashi.",
+  "mk": "Не грижи се за мене, Даши.",
+  "emotion": "neutral"
+ },
+ {
+  "at": 33.041,
+  "en": "-Woah! Wow! / -[Tunip cheering]",
+  "mk": "Леле!",
+  "emotion": "happy"
+ },
+ {
+  "at": 64.75,
+  "en": "Ah! What's this?",
+  "mk": "А! Што е ова?",
+  "emotion": "neutral"
+ },
+ {
+  "at": 66.708,
+  "en": "A dead end?",
+  "mk": "Ќорсокак?",
+  "emotion": "neutral"
+ },
+ {
+  "at": 75.5,
+  "en": "Follow me.",
+  "mk": "Следете ме.",
+  "emotion": "neutral"
+ },
+ {
+  "at": 78.291,
+  "en": "Dashi, I can't help but notice / we're leaving the Gup-Q.",
+  "mk": "Даши, гледам дека ја оставаме Гуп-К.",
+  "emotion": "neutral"
+ },
+ {
+  "at": 82.0,
+  "en": "I don't think we can make it through / this next section. It's too narrow.",
+  "mk": "Мислам дека нема да поминеме. Премногу е тесно.",
+  "emotion": "neutral"
+ },
+ {
+  "at": 88.416,
+  "en": "-[Kwazii chuckles] Now you're talking. / -Zuupa!",
+  "mk": "Е, сега зборуваш! Зупа!",
+  "emotion": "happy"
+ },
+ {
+  "at": 95.666,
+  "en": "-But where are we going? / -Up!",
+  "mk": "Ама каде одиме? Нагоре!",
+  "emotion": "neutral"
+ },
+ {
+  "at": 120.625,
+  "en": "[Kwazii] Captain!",
+  "mk": "Капетане!",
+  "emotion": "neutral"
+ },
+ {
+  "at": 134.041,
+  "en": "Zuupa!",
+  "mk": "Зупа!",
+  "emotion": "happy"
+ },
+ {
+  "at": 134.958,
+  "en": "-This way! / -Right.",
+  "mk": "Оттука! Важи.",
+  "emotion": "neutral"
+ },
+ {
+  "at": 152.333,
+  "en": "We're almost through.",
+  "mk": "Речиси излеговме.",
+  "emotion": "neutral"
+ },
+ {
+  "at": 154.083,
+  "en": "Not quite.",
+  "mk": "Не баш.",
+  "emotion": "neutral"
+ },
+ {
+  "at": 155.041,
+  "en": "[Dashi] Look!",
+  "mk": "Види!",
+  "emotion": "neutral"
+ },
+ {
+  "at": 159.708,
+  "en": "Full speed ahead,&nbsp;Dashi!",
+  "mk": "Со полна брзина, Даши!",
+  "emotion": "happy"
+ },
+ {
+  "at": 169.208,
+  "en": "-That was a close one. / -[Kwazii chuckles]",
+  "mk": "За малку!",
+  "emotion": "neutral"
+ },
+ {
+  "at": 172.083,
+  "en": "That was incredible! Let's do it again! / [chuckles]",
+  "mk": "Неверојатно беше! Ајде пак!",
+  "emotion": "happy"
+ },
+ {
+  "at": 176.416,
+  "en": "I mean after we find&nbsp;Peso / and Captain Barnacles, of course.",
+  "mk": "Мислам, откако ќе ги најдеме Песо и Капетанот, се разбира.",
+  "emotion": "neutral"
+ },
+ {
+  "at": 194.125,
+  "en": "Look. We've got company.",
+  "mk": "Видете. Имаме друштво.",
+  "emotion": "neutral"
+ },
+ {
+  "at": 203.666,
+  "en": "Aye. It feels like they're watching us.",
+  "mk": "Ај. Како да нè гледаат.",
+  "emotion": "whisper"
+ },
+ {
+  "at": 206.5,
+  "en": "[chuckles] I don't think so,&nbsp;Kwazii.",
+  "mk": "Не верувам, Квази.",
+  "emotion": "neutral"
+ },
+ {
+  "at": 212.083,
+  "en": "We sure are, but we get around okay.",
+  "mk": "Така е, ама добро се снаоѓаме.",
+  "emotion": "neutral"
+ },
+ {
+  "at": 215.916,
+  "en": "We use special sensors on our bodies / to feel our way around.",
+  "mk": "Користиме посебни сензори на телото за да се снаоѓаме.",
+  "emotion": "neutral"
+ },
+ {
+  "at": 221.041,
+  "en": "Un, hello. We're looking / for some friends of ours.",
+  "mk": "Ам, здраво. Бараме наши пријатели.",
+  "emotion": "neutral"
+ },
+ {
+  "at": 224.5,
+  "en": "I don't suppose you've seen, I mean felt, / them have you?",
+  "mk": "Не сте ги виделе, мислам, почувствувале, нели?",
+  "emotion": "neutral"
+ },
+ {
+  "at": 227.833,
+  "en": "Hmm, well, I have never met your friends,",
+  "mk": "Хм, па, никогаш не сум ги сретнал вашите пријатели,",
+  "emotion": "neutral"
+ },
+ {
+  "at": 231.125,
+  "en": "but I did feel something funny / from down there.",
+  "mk": "ама почувствував нешто чудно таму долу.",
+  "emotion": "neutral"
+ },
+ {
+  "at": 235.25,
+  "en": "But you don't want to go in there.",
+  "mk": "Ама таму не сакате да влезете.",
+  "emotion": "neutral"
+ }
+]
