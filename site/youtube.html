@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AJgleame: YouTube demo</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="aj.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <a class="logo" href="./"><b>AJ<span>gleame</span></b><small>Ај гледаме · let's watch</small></a>
+      <nav>
+        <a class="hide-sm" href="./#install">Get the extension</a>
+        <span class="status">Checking server…</span>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap demo">
+    <div>
+      <h1 id="title">YouTube demo</h1>
+      <p class="intro">A cartoon with English subtitles, dubbed into Macedonian line by line. Press <b>Start dubbing</b> and turn your sound on.</p>
+      <div class="player"><div id="player"></div></div>
+      <div class="dubline" id="dubline" aria-live="polite">
+        <div class="mk" id="mk"></div>
+        <div class="en" id="en">The Macedonian line appears here while it plays.</div>
+      </div>
+      <div class="controls">
+        <button class="btn" id="start" disabled>▶ Start dubbing</button>
+        <label>Voice <select id="voice"></select></label>
+      </div>
+      <div class="msg" id="msg"></div>
+    </div>
+
+    <aside class="side">
+      <div class="panel">
+        <h2>Dubbing</h2>
+        <div class="bar"><i id="bar"></i></div>
+        <div class="stat" id="stat">Waiting for the video…</div>
+      </div>
+      <div class="panel">
+        <h2>Cartoons</h2>
+        <div class="videos" id="videos"></div>
+      </div>
+    </aside>
+  </main>
+
+  <script src="youtube.js"></script>
+  <script src="https://www.youtube.com/iframe_api"></script>
+</body>
+</html>
