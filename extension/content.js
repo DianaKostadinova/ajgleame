@@ -152,6 +152,7 @@
     progress: null, status: "",
     startingGen: -1,    // gen of the start in progress
     retries: 0,
+    serverDown: false, backoff: 3000, backoffUntil: 0,
   };
   const byStart = () => S.cues || [];
 
@@ -217,11 +218,30 @@
         const p = await api("GET", `/sessions/${S.session}/progress`);
         if (gen !== S.gen) return;
         S.progress = p;
+        serverUp();
         renderButton();
         if (p.total && p.done >= p.total) return;
-      } catch (e) { /* keep trying */ }
+      } catch (e) {
+        if (gen !== S.gen) return;
+        if (/HTTP 404/.test(e.message)) { resetSession(); kick(); return; } // server restarted
+        if (/HTTP 5(0[0-3]|2\d)|Failed to fetch|NetworkError/.test(e.message)) serverDown();
+      }
       await sleep(2000);
     }
+  }
+
+  // Server or tunnel down: hold all cue requests for a while (3 s, doubling to 10 s).
+  function serverDown() {
+    S.serverDown = true;
+    if (Date.now() >= S.backoffUntil) {
+      S.backoffUntil = Date.now() + S.backoff;
+      S.backoff = Math.min(S.backoff * 2, 10000);
+    }
+  }
+  function serverUp() {
+    if (!S.serverDown) return;
+    S.serverDown = false; S.backoff = 3000; S.backoffUntil = 0;
+    for (const [id, clip] of S.clips) if (clip.state === "error") S.clips.delete(id);
   }
 
   // ---------- audio ----------
@@ -250,12 +270,17 @@
         const buffer = await audio().decodeAudioData(b64ToBuffer(r.wav));
         if (gen !== S.gen) return;
         S.clips.set(cue.id, { state: "ready", buffer, text: r.text });
+        serverUp();
       })
       .catch((e) => {
         if (gen !== S.gen) return;
         log("cue", cue.id, "failed:", e.message);
         if (/HTTP 404/.test(e.message)) { resetSession(); kick(); return; } // server restarted: post again
-        S.clips.set(cue.id, { state: "error", until: Date.now() + 3000 });
+        // 504 only means "still dubbing, ask again". Anything else 5xx, or no answer at all, means
+        // the server or the tunnel is down: back off for all cues, 3 s doubling to 30 s.
+        const down = /HTTP 5(0[0-3]|2\d)|Failed to fetch|NetworkError/.test(e.message);
+        if (down) serverDown();
+        S.clips.set(cue.id, { state: "error", until: down ? S.backoffUntil : Date.now() + 1000 });
       })
       .finally(() => { if (gen === S.gen) S.inflight--; });
   }
@@ -343,6 +368,7 @@
       if (c.end <= t) continue;
       if (c.start > t + LOOKAHEAD || S.inflight >= MAX_INFLIGHT) break;
       const clip = S.clips.get(c.id);
+      if (Date.now() < S.backoffUntil) break;
       if (!clip || (clip.state === "error" && Date.now() > clip.until)) requestClip(c, t);
     }
 
@@ -423,6 +449,7 @@
     let text, title = S.label ? "Титлови: " + S.label : "";
     if (!S.enabled) text = "AJ · исклучено";
     else if (S.status) { text = "AJ · " + (S.statusBad ? "⚠" : S.status); title = S.status; }
+    else if (S.serverDown) { text = "AJ · серверот не одговара…"; title = "Серверот не одговара, пробувам повторно"; }
     else if (S.progress) {
       const { done, total } = S.progress;
       text = done >= total ? "AJ · 🇲🇰 синхронизирано" : `AJ · ${done}/${total}`;

@@ -34,7 +34,12 @@ async function api(method, path, body) {
     body: body ? JSON.stringify(body) : undefined,
   });
   const text = await res.text();
-  if (!res.ok) throw new Error(`${method} ${path}: HTTP ${res.status} ${text.slice(0, 200)}`);
+  if (!res.ok) {
+    // FastAPI says {"detail": "..."}; a tunnel error is a whole HTML page: keep just the status then.
+    let detail = "";
+    try { detail = JSON.parse(text).detail; } catch (e) {}
+    throw new Error(`${method} ${path}: HTTP ${res.status}${detail ? " " + String(detail).slice(0, 160) : ""}`);
+  }
   return text ? JSON.parse(text) : null;
 }
 
