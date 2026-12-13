@@ -1,7 +1,7 @@
-// Runs on pages of the AJgleame website (https://*.trycloudflare.com, or localhost:8000).
+// Runs on pages of the AJgledame website (https://*.trycloudflare.com, or localhost:8000).
 // A quick tunnel gets a new link when it restarts, and an installed extension would keep
 // calling the old one. So: when someone opens the site at its new link, the extension checks
-// that this really is an AJgleame server that accepts the key, and switches to it.
+// that this really is an AJgledame server that accepts the key, and switches to it.
 (function () {
   "use strict";
   if (window.__ajSite) return;
@@ -45,9 +45,9 @@
     if (!r || !r.ok || !r.data) return;
     const d = r.data;
     if (d.newer) {
-      toast(`🌳 Има нова верзија на AJgleame (${d.newer}). Кликни за да ја симнеш.`, "#install");
+      toast(`🌳 Има нова верзија на AJgledame (${d.newer}). Кликни за да ја симнеш.`, "#install");
     } else if (d.changed) {
-      toast("🌳 AJgleame екстензијата сега е поврзана со овој сервер.");
+      toast("🌳 AJgledame екстензијата сега е поврзана со овој сервер.");
     }
   }
 

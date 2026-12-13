@@ -89,7 +89,7 @@ async function tabStatus() {
   let text = "Отвори цртан на Netflix или YouTube што има англиски титлови.", cls = "";
   if (s && s.ok) {
     const where = s.site === "netflix" ? "Netflix" : "YouTube";
-    if (!s.video) text = `${where}: пушти видео и AJgleame ќе почне сама.`;
+    if (!s.video) text = `${where}: пушти видео и AJgledame ќе почне сама.`;
     else if (!s.enabled) text = `${where}: исклучено. Вклучи погоре.`;
     else if (s.serverDown) { text = "Серверот не одговара, пробувам повторно…"; cls = "bad"; }
     else if (s.bad) { text = s.status; cls = "bad"; }

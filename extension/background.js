@@ -1,4 +1,4 @@
-// Service worker: every call to the AJgleame server goes through here.
+// Service worker: every call to the AJgledame server goes through here.
 // Server link and demo key come from config.json (written into the zip by the
 // deploy script), overridden by whatever the popup saved in chrome.storage.
 
@@ -43,7 +43,7 @@ async function api(method, path, body) {
   return text ? JSON.parse(text) : null;
 }
 
-// The website at a new tunnel link: switch to it if it is a real AJgleame server that takes
+// The website at a new tunnel link: switch to it if it is a real AJgledame server that takes
 // one of the keys we know. Also say whether the server has a newer extension.
 async function adoptServer(server, pageKey) {
   if (!/^https:\/\/[a-z0-9-]+\.trycloudflare\.com$|^http:\/\/localhost:8000$/.test(server)) return {};

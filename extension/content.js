@@ -1,4 +1,4 @@
-// AJgleame content script (isolated world): finds the subtitles, starts a dubbing
+// AJgledame content script (isolated world): finds the subtitles, starts a dubbing
 // session, and plays each Macedonian line at its cue's start while the video's own
 // sound is turned down. All server calls go through background.js.
 (function () {
@@ -15,7 +15,7 @@
   const GATE_LINES = 3;     // at the start, hold the video until this many lines are ready...
   const GATE_AHEAD = 15;    // ...of those starting in the next this many seconds
   const GATE_MAX = 30000;   // ...but never longer than this (ms)      // seconds off the expected time = a seek
-  const log = (...a) => console.log("[AJgleame]", ...a);
+  const log = (...a) => console.log("[AJgledame]", ...a);
 
   // ---------- plumbing ----------
   // After the extension is reloaded or updated, this old copy stays in open tabs but can no
