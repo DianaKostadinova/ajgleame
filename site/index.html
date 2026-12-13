@@ -6,10 +6,10 @@
   <title data-i18n="index.title">AJgleame · Your shows in Macedonian</title>
   <meta name="description" content="A Chrome extension that dubs cartoons, series and films on Netflix and YouTube into Macedonian, line by line, in sync with the video.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?v=20261213a">
+  <link rel="stylesheet" href="style.css?v=20261213g">
   <script src="aj.js?v=20261213a"></script>
   <script src="hero.js?v=20261213a"></script>
-  <script src="album.js?v=20261213a"></script>
+  <script src="album.js?v=20261213g"></script>
   <script src="https://www.youtube.com/iframe_api" async></script>
 </head>
 <body>
@@ -151,33 +151,28 @@
       </ol>
       <figure class="real-demo album" id="album">
         <p class="real-tag" data-i18n="use.realTag">Example: the Chrome extension at work</p>
-        <div class="album-stage">
-          <button type="button" class="album-nav prev" data-i18n-title="use.prev" title="Previous video" aria-label="Previous video">‹</button>
-          <ul class="album-track">
-          <li class="album-slide" aria-current="true">
+        <ul class="album-grid">
+          <li class="album-item">
             <video src="media/demo-youtube.mp4" poster="media/demo-youtube.jpg" controls playsinline preload="metadata"></video>
             <p class="album-cap" data-i18n="use.real">Recorded for real on YouTube: first the original English, then one click on the AJ button at the top right and it speaks Macedonian.</p>
           </li>
-          <li class="album-slide" hidden>
-            <video src="media/demo-astin.mp4" poster="media/demo-astin.jpg" controls playsinline preload="none"></video>
+          <li class="album-item">
+            <video src="media/demo-astin.mp4" poster="media/demo-astin.jpg" controls playsinline preload="metadata"></video>
             <p class="album-cap" data-i18n="use.real2">A speech before the US Congress (C-SPAN).</p>
           </li>
-          <li class="album-slide" hidden>
-            <video src="media/demo-lawrence.mp4" poster="media/demo-lawrence.jpg" controls playsinline preload="none"></video>
+          <li class="album-item">
+            <video src="media/demo-lawrence.mp4" poster="media/demo-lawrence.jpg" controls playsinline preload="metadata"></video>
             <p class="album-cap" data-i18n="use.real3">An interview for Vogue.</p>
           </li>
-          <li class="album-slide" hidden>
-            <video src="media/demo-wood.mp4" poster="media/demo-wood.jpg" controls playsinline preload="none"></video>
+          <li class="album-item">
+            <video src="media/demo-wood.mp4" poster="media/demo-wood.jpg" controls playsinline preload="metadata"></video>
             <p class="album-cap" data-i18n="use.real4">An old TV interview.</p>
           </li>
-          <li class="album-slide" hidden>
-            <video src="media/demo-zendaya.mp4" poster="media/demo-zendaya.jpg" controls playsinline preload="none"></video>
+          <li class="album-item">
+            <video src="media/demo-zendaya.mp4" poster="media/demo-zendaya.jpg" controls playsinline preload="metadata"></video>
             <p class="album-cap" data-i18n="use.real5">A very first YouTube video.</p>
           </li>
-          </ul>
-          <button type="button" class="album-nav next" data-i18n-title="use.next" title="Next video" aria-label="Next video">›</button>
-        </div>
-        <div class="album-dots" role="tablist"></div>
+        </ul>
       </figure>
       <div class="use-cards">
         <div class="use-card">
