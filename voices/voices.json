@@ -13,11 +13,21 @@
     "gender": "m"
   },
   {
+    "id": "male4",
+    "name": "Машки глас 4",
+    "gender": "m"
+  },
+  {
     "id": "elena",
     "name": "Женски глас 1"
   },
   {
     "id": "mila",
     "name": "Женски глас 2"
+  },
+  {
+    "id": "female3",
+    "name": "Женски глас 3",
+    "gender": "f"
   }
 ]
