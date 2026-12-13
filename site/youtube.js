@@ -381,7 +381,7 @@
     }
     video = videos.find((v) => v.youtube === params.get("v")) || videos[0];
     if (!video) { say("site/videos/videos.json is empty."); return; }
-    document.title = `${video.title} · ${AJ.t("AJgleame", "Ај гледаме")}`;
+    document.title = `${video.title} · ${AJ.t("AJgledame", "Ај гледаме")}`;
     $("title").textContent = video.title;
     showVideos();
     if (window.ytReady) makePlayer();
