@@ -311,3 +311,9 @@ footer p { margin: 4px 0; }
   .install { padding: 18px; gap: 18px; }
   .step, .use-card { padding: 16px; }
 }
+
+/* demo: hear the chosen voice */
+.hear-voice { font: inherit; font-size: 14px; padding: 7px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--card, #fff); color: var(--ink, #1d1b22); cursor: pointer; }
+.hear-voice:hover:not(:disabled) { border-color: var(--red); color: var(--red); }
+.hear-voice:disabled { opacity: .45; cursor: default; }
+.hear-voice.playing { background: var(--red); border-color: var(--red); color: #fff; }

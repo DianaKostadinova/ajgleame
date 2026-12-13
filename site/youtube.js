@@ -105,6 +105,32 @@
       setTimeout(() => loadVoices(true), 5000);
     }
     if (!retry) select.addEventListener("change", () => startSession());
+    hearVoiceButton();
+  }
+
+  // 🔊 next to the list: a few seconds of the chosen voice (sounds/voices/<id>.mp3, its own clip).
+  // "By character" has no single voice, so the button waits for a voice to be picked.
+  let sample = null;
+  function hearVoiceButton() {
+    const select = $("voice"), btn = $("hearVoice");
+    if (!btn) return;
+    const sync = () => {
+      const id = select.value;
+      btn.disabled = !id || id === AUTO;
+      btn.title = btn.disabled ? AJ.t("Pick a voice from the list to hear it", "Избери глас од листата за да го слушнеш") : AJ.t("Play a few seconds of this voice", "Пушти неколку секунди од овој глас");
+    };
+    if (!btn.dataset.ready) {
+      btn.dataset.ready = "1";
+      select.addEventListener("change", () => { if (sample) sample.pause(); sync(); });
+      btn.addEventListener("click", () => {
+        if (sample && !sample.paused) { sample.pause(); return; }
+        sample = new Audio(`sounds/voices/${encodeURIComponent(select.value)}.mp3`);
+        sample.onplay = () => btn.classList.add("playing");
+        sample.onpause = sample.onended = () => btn.classList.remove("playing");
+        sample.play().catch(() => btn.classList.remove("playing"));
+      });
+    }
+    sync();
   }
 
   function showLine(cue, line) {
