@@ -88,14 +88,16 @@
     try {
       const voices = await AJ.api("/voices");
       select.innerHTML = "";
-      if (voiceMap) select.add(new Option(AJ.t("By character (auto)", "По лик (автоматски)"), AUTO));
+      // Every cartoon here is a demo the server has cast by hand: "By character" sends "auto" and
+      // the server gives each line its character's voice. A voice picked below is used for all.
+      select.add(new Option(AJ.t("By character", "По лик"), AUTO));
       // voices.json names them in Macedonian ("Машки глас 1"); the English page says "Male voice 1"
       const named = (n) => AJ.t(n.replace("Машки глас", "Male voice").replace("Женски глас", "Female voice"), n);
       for (const v of voices) select.add(new Option(named(v.name), v.id));
       // ?voice= wins; then a "voice" a cartoon may name in videos.json; otherwise the server's
       // default, the first in voices/voices.json
-      const wanted = params.get("voice") || video.voice || (voiceMap ? AUTO : null);
-      if (wanted && (voices.some((v) => v.id === wanted) || (wanted === AUTO && voiceMap))) select.value = wanted;
+      const wanted = params.get("voice") || video.voice || AUTO;
+      if (wanted === AUTO || voices.some((v) => v.id === wanted)) select.value = wanted;
       defaultVoice = voices.length ? voices[0].id : null;
     } catch (e) {
       // the server is starting or out of reach: say so, and ask again in 5 s
@@ -120,7 +122,8 @@
     const chosen = $("voice").value || null;
     const groups = new Map();
     for (const c of cues) {
-      const v = chosen === AUTO ? (voiceMap[String(Math.round(c.start * 1000))] || defaultVoice) : chosen;
+      const v = chosen !== AUTO ? chosen
+        : voiceMap ? (voiceMap[String(Math.round(c.start * 1000))] || defaultVoice) : AUTO;
       if (!groups.has(v)) groups.set(v, []);
       groups.get(v).push(c);
     }

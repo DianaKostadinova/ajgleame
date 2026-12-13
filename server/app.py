@@ -161,9 +161,10 @@ def voices() -> list[dict]:
     return _voices()
 
 
-def _apply_fixed(cues: list[dict], source: str, title_id: str, voice_ids: set[str]) -> int:
+def _apply_fixed(cues: list[dict], source: str, title_id: str, voice_ids: set[str], cast: bool = True) -> int:
     """Lines checked by hand (server/fixed/<source>-<id>.json, a list of {"at": start seconds, "en",
-    and any of "mk" + "emotion" (skips the translator), "voice", "pitch" (semitones)})."""
+    and any of "mk" + "emotion" (skips the translator), "voice", "pitch" (semitones)}). Without
+    cast (the viewer picked one voice), the text is kept but not the per-character voice and pitch."""
     import json
     import re
     path = Path(__file__).resolve().parent / "fixed" / f"{source}-{re.sub(r'[^A-Za-z0-9_-]', '_', title_id)}.json"
@@ -175,9 +176,9 @@ def _apply_fixed(cues: list[dict], source: str, title_id: str, voice_ids: set[st
         if cue is not None and abs(cue["start"] - f["at"]) < 0.05:
             if "mk" in f:
                 cue["fixed"] = {"mk": f["mk"], "emotion": f.get("emotion")}
-            if f.get("voice") in voice_ids:
+            if cast and f.get("voice") in voice_ids:
                 cue["voice"] = f["voice"]
-            if f.get("pitch"):
+            if cast and f.get("pitch"):
                 cue["pitch"] = float(f["pitch"])
             n += 1
     return n
@@ -209,7 +210,7 @@ def new_session(body: NewSession) -> dict:
         for c in cues:  # one voice for everyone (the speaker's gender still reaches the translator)
             c.pop("speaker", None)
     # hand-checked demo lines (server/fixed/): their Macedonian, voice and pitch win over the rest
-    fixed = _apply_fixed(cues, body.source, body.title_id, {v["id"] for v in voices_})
+    fixed = _apply_fixed(cues, body.source, body.title_id, {v["id"] for v in voices_}, cast=auto)
     if fixed:
         log.info("%d lines of %s %s are hand-checked", fixed, body.source, body.title_id)
     roles = cast.assign(cues, voices_, voice, body.cast)
