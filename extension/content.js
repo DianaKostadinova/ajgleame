@@ -11,7 +11,10 @@
   const LOOKAHEAD = 20;     // seconds of cues kept requested
   const MAX_INFLIGHT = 3;
   const DUCK = 0;           // video.volume while a clip plays: the original is silent under our line
-  const SEEK_JUMP = 1;      // seconds off the expected time = a seek
+  const SEEK_JUMP = 1;
+  const GATE_LINES = 3;     // at the start, hold the video until this many lines are ready...
+  const GATE_AHEAD = 15;    // ...of those starting in the next this many seconds
+  const GATE_MAX = 30000;   // ...but never longer than this (ms)      // seconds off the expected time = a seek
   const log = (...a) => console.log("[AJgleame]", ...a);
 
   // ---------- plumbing ----------
@@ -158,6 +161,7 @@
   const byStart = () => S.cues || [];
 
   function resetSession() {
+    releaseGate();
     S.gen++;
     stopClip();
     S.session = null; S.clips.clear(); S.inflight = 0; S.played.clear();
@@ -197,6 +201,7 @@
       const r = await api("POST", "/sessions", { source: SITE, title_id: id, lang: "mk", voice, cues });
       if (gen !== S.gen) return;
       S.session = r.session;
+      S.gate = { deadline: Date.now() + GATE_MAX, paused: false, video: null, text: "" };
       S.progress = { done: r.cached || 0, total: cues.length };
       setStatus("");
       log("session", r.session, "cached", r.cached);
@@ -319,6 +324,8 @@
     setTimeout(() => (D.ours = false), 0);
   }
   function duck(video) {
+    const k = voiceRemover(video);
+    if (k) { fadeTo(k, 1); return; }
     if (D.video && D.video !== video) unduck();
     if (D.saved == null) {
       D.video = video;
@@ -328,6 +335,7 @@
     setVolume(video, Math.min(D.saved, DUCK));
   }
   function unduck() {
+    if (K.on) fadeTo(K, 0);
     const v = D.video;
     if (!v || D.saved == null) return;
     v.removeEventListener("volumechange", onVolumeChange);
@@ -344,6 +352,75 @@
     if (Math.abs(v.volume - D.saved) > 0.005) D.saved = v.volume;
     log("volume was changed to", v.volume.toFixed(2), "- turning it down again");
     setVolume(v, Math.min(D.saved, DUCK));
+  }
+
+  // ---------- keeping the music: removing the centre of the mix ----------
+  // On YouTube the video's sound goes through our AudioContext. Dialogue sits in the centre of
+  // a stereo mix, music and effects more to the sides: L-R drops the centre and keeps most of
+  // the rest, plus the lows of L+R for the bass. Under our line we fade to that instead of
+  // muting. On a mono video L-R is silence, which is the same as muting. Netflix's protected
+  // video would go silent through Web Audio, so there it stays the volume (duck above).
+  const K = { video: null, full: null, removed: null, on: false, failed: false };
+  function voiceRemover(video) {
+    if (SITE !== "youtube" || K.failed) return null;
+    if (K.video === video) return K;
+    const a = audio();
+    if (a.state !== "running") return null; // through a stopped context the video would go quiet
+    try {
+      const src = a.createMediaElementSource(video);
+      const full = a.createGain();
+      src.connect(full).connect(a.destination);
+      // Mono becomes L = R here (so it cancels), instead of R = silence.
+      const stereo = new GainNode(a, { channelCount: 2, channelCountMode: "explicit", channelInterpretation: "speakers" });
+      const split = a.createChannelSplitter(2);
+      src.connect(stereo).connect(split);
+      const side = a.createGain(), minusR = new GainNode(a, { gain: -1 });
+      split.connect(side, 0);
+      split.connect(minusR, 1).connect(side);
+      const mid = new GainNode(a, { gain: 0.5 });
+      split.connect(mid, 0); split.connect(mid, 1);
+      // Two filters for a steep cut: the lows only, below voices.
+      const bass = new BiquadFilterNode(a, { type: "lowpass", frequency: 100 });
+      const bass2 = new BiquadFilterNode(a, { type: "lowpass", frequency: 100 });
+      const sideLevel = new GainNode(a, { gain: 0.6 }); // L-R sounds louder than the mix it replaces
+      const removed = new GainNode(a, { gain: 0 });
+      side.connect(sideLevel).connect(removed); mid.connect(bass).connect(bass2).connect(removed);
+      removed.connect(a.destination);
+      Object.assign(K, { video, full, removed, on: false });
+      log("voice removal ready");
+      return K;
+    } catch (e) {
+      K.failed = true; // e.g. a copy of this script from before a reload already took the video
+      log("no voice removal:", e.message);
+      return null;
+    }
+  }
+  function fadeTo(k, on) {
+    const now = audio().currentTime;
+    k.full.gain.setTargetAtTime(on ? 0 : 1, now, 0.03);
+    k.removed.gain.setTargetAtTime(on ? 1 : 0, now, 0.03);
+    k.on = !!on;
+  }
+
+  // ---------- holding the start until the first lines are ready ----------
+  // So a new video never starts in English: pause it (with a note on the player) until the
+  // first few lines are dubbed, then play.
+  function holdStart(v, t) {
+    const g = S.gate;
+    const next = byStart().filter((c) => c.end > t && c.start < t + GATE_AHEAD).slice(0, GATE_LINES);
+    const ready = next.filter((c) => {
+      const st = (S.clips.get(c.id) || {}).state;
+      return st === "ready" || st === "empty";
+    }).length;
+    if (ready >= next.length || Date.now() > g.deadline) { releaseGate(); return false; }
+    if (!v.paused && !v.ended) { v.pause(); g.paused = true; g.video = v; }
+    g.text = g.paused ? `🇲🇰 Се подготвува македонскиот глас… ${ready}/${next.length}` : "";
+    return true;
+  }
+  function releaseGate() {
+    const g = S.gate;
+    S.gate = null;
+    if (g && g.paused && g.video && g.video.paused) g.video.play().catch(() => {});
   }
 
   // ---------- the 100 ms loop ----------
@@ -376,6 +453,7 @@
       if (!clip || (clip.state === "error" && Date.now() > clip.until)) requestClip(c, t);
     }
 
+    if (S.gate && holdStart(v, t)) return;
     if (v.paused || v.ended) return;
 
     // Start the clip whose cue begins now (scheduled to the exact start if it is < 1 tick away).
@@ -427,7 +505,8 @@
   const SITE_CAPTIONS = ".ytp-caption-window-container, .player-timedtext";
   function renderSubs(v, t) {
     let text = "";
-    if (v && S.subs && S.enabled && S.cues) {
+    if (v && S.gate && S.gate.text) text = S.gate.text;
+    else if (v && S.subs && S.enabled && S.cues) {
       for (const c of byStart()) {
         if (c.start > t) break;
         if (t > c.end + 0.3) continue;
@@ -559,6 +638,8 @@
     if (btn) btn.remove();
     if (subBox) subBox.remove();
     if (subStyle) subStyle.remove();
+    releaseGate();
+    if (K.full) { K.full.gain.value = 1; K.removed.gain.value = 0; }
     window.__ajContent = false; // the new copy, if injected, may take over
   }
 })();
