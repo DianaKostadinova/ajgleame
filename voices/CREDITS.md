@@ -20,6 +20,12 @@ keeps this table up to date.
 | female3 | sad | `own` | voice message, donated | volunteer | used with the speaker's consent |
 | female3 | scared | `own` | voice message, donated | volunteer | used with the speaker's consent |
 | female3 | whisper | `own` | voice message, donated | volunteer | used with the speaker's consent |
+| female4 | neutral | `own` | own recording | `team` | AJgleame team |
+| female4 | happy | `own` | own recording | `team` | AJgleame team |
+| female4 | angry | `own` | own recording | `team` | AJgleame team |
+| female4 | sad | `own` | own recording | `team` | AJgleame team |
+| female4 | scared | `own` | own recording | `team` | AJgleame team |
+| female4 | whisper | `own` | own recording | `team` | AJgleame team |
 | male3 | neutral | `own` | voice message, donated | `volunteer` | used with the speaker's consent |
 | male3 | happy | `own` | voice message, donated | `volunteer` | used with the speaker's consent |
 | male3 | angry | `own` | voice message, donated | `volunteer` | used with the speaker's consent |
