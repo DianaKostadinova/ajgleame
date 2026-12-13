@@ -21,6 +21,7 @@
   #tab.bad { background: #fdecec; color: #a01e1e; }
   #update { margin-top: 6px; background: #fff0c2; border-radius: 6px; padding: 7px 9px; font-size: 12px; }
   #update:empty { display: none; } #update a { color: #a50e13; font-weight: 600; }
+  .subs { display: flex; gap: 6px; align-items: center; margin-top: 8px; font-weight: normal; }
   .foot { margin-top: 10px; font-size: 12px; } .foot a { color: #a50e13; }
 </style>
 </head>
@@ -35,6 +36,7 @@
   <input type="password" id="key" spellcheck="false">
   <label for="voice">Глас</label>
   <select id="voice"><option value="">(се вчитува…)</option></select>
+  <label class="switch subs"><input type="checkbox" id="subs"> македонски титлови на видеото</label>
 
   <div class="row">
     <button id="save">Зачувај</button>

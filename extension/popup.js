@@ -13,6 +13,7 @@ async function load() {
   $("key").value = s.key || c.key;
   $("key").placeholder = c.packaged.key ? "(од config.json)" : "";
   $("enabled").checked = c.enabled;
+  $("subs").checked = (await chrome.storage.local.get("subs")).subs !== false;
   await checkServer(c.voice);
 }
 
@@ -58,6 +59,7 @@ $("reset").onclick = async () => {
 };
 
 $("enabled").onchange = () => chrome.storage.local.set({ enabled: $("enabled").checked });
+$("subs").onchange = () => chrome.storage.local.set({ subs: $("subs").checked });
 $("voice").onchange = () => chrome.storage.local.set({ voice: $("voice").value });
 
 $("file").onchange = async () => {

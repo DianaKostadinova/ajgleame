@@ -140,6 +140,7 @@
   // ---------- state ----------
   const S = {
     enabled: true,
+    subs: true,         // Macedonian subtitles on the video
     voice: "",
     title: titleId(),   // title id the current state belongs to
     cues: null, label: "", manual: false,
@@ -350,11 +351,12 @@
     if (!alive()) return shutdown();
     if (titleId() !== S.title) { resetTitle(); kick(); }
     renderButton();
-    if (!S.enabled || !S.session || !S.cues) return;
+    if (!S.enabled || !S.session || !S.cues) { renderSubs(null); return; }
     const v = findVideo();
-    if (!v || ytAdShowing()) { stopClip(); S.lastT = null; return; }
+    if (!v || ytAdShowing()) { stopClip(); S.lastT = null; renderSubs(null); return; }
 
     const t = v.currentTime;
+    renderSubs(v, t);
     const now = performance.now();
     if (S.lastT != null) {
       const expected = v.paused ? S.lastT : S.lastT + ((now - S.lastWall) / 1000) * (v.playbackRate || 1);
@@ -418,6 +420,50 @@
     if (session) pollProgress(S.gen);
   }
 
+  // ---------- Macedonian subtitles on the player ----------
+  // The line of the cue playing now, once its Macedonian take has arrived. While ours show, the
+  // site's own (English) captions are hidden so the two do not overlap.
+  let subBox = null, subStyle = null;
+  const SITE_CAPTIONS = ".ytp-caption-window-container, .player-timedtext";
+  function renderSubs(v, t) {
+    let text = "";
+    if (v && S.subs && S.enabled && S.cues) {
+      for (const c of byStart()) {
+        if (c.start > t) break;
+        if (t > c.end + 0.3) continue;
+        const clip = S.clips.get(c.id);
+        if (clip && clip.state === "ready" && clip.text) text = clip.text;
+      }
+    }
+    if (!subStyle) {
+      subStyle = document.createElement("style");
+      (document.head || document.documentElement).appendChild(subStyle);
+    }
+    const hide = v && S.subs && S.enabled && S.session ? `${SITE_CAPTIONS}{display:none!important}` : "";
+    if (subStyle.textContent !== hide) subStyle.textContent = hide;
+    if (!text) { if (subBox) subBox.style.display = "none"; return; }
+    const box = playerBox(v);
+    if (!box) return;
+    if (!subBox) {
+      subBox = document.createElement("div");
+      subBox.style.cssText = [
+        "position:absolute", "left:50%", "bottom:11%", "transform:translateX(-50%)",
+        "max-width:84%", "z-index:2147483646", "pointer-events:none", "text-align:center",
+        "font-family:system-ui,'Segoe UI',sans-serif", "font-weight:600", "line-height:1.3",
+        "color:#fff", "background:rgba(0,0,0,.72)", "padding:.25em .6em", "border-radius:.35em",
+        "text-shadow:0 1px 2px #000", "white-space:pre-line",
+      ].join(";");
+    }
+    if (subBox.parentElement !== box) {
+      if (getComputedStyle(box).position === "static") box.style.position = "relative";
+      box.appendChild(subBox);
+    }
+    const size = Math.max(15, Math.min(34, box.clientHeight * 0.042));
+    subBox.style.fontSize = size.toFixed(0) + "px";
+    if (subBox.textContent !== text) subBox.textContent = text;
+    subBox.style.display = "block";
+  }
+
   // ---------- button on the player ----------
   let btn = null;
   function setStatus(text, bad) { S.status = text; S.statusBad = !!bad; renderButton(); }
@@ -468,13 +514,15 @@
   }
 
   // ---------- settings and messages ----------
-  chrome.storage.local.get(["enabled", "voice"]).then((s) => {
+  chrome.storage.local.get(["enabled", "voice", "subs"]).then((s) => {
     S.enabled = s.enabled !== false;
+    S.subs = s.subs !== false;
     S.voice = s.voice || "";
     kick();
   });
   chrome.storage.onChanged.addListener((ch, area) => {
     if (area !== "local") return;
+    if (ch.subs) S.subs = ch.subs.newValue !== false;
     if (ch.enabled) {
       S.enabled = ch.enabled.newValue !== false;
       if (!S.enabled) resetSession(); else kick();
@@ -509,6 +557,8 @@
     S.gen++;
     stopClip();
     if (btn) btn.remove();
+    if (subBox) subBox.remove();
+    if (subStyle) subStyle.remove();
     window.__ajContent = false; // the new copy, if injected, may take over
   }
 })();
