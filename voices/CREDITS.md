@@ -14,6 +14,12 @@ keeps this table up to date.
 | Voice | Emotion | Dataset row | Source | Speaker | License |
 |---|---|---|---|---|---|
 | elena | neutral | `doniraj_e12d030a` | doniraj | `d2874a275fe0` | CC-BY-4.0 |
+| male3 | neutral | `own` | voice message, donated | volunteer | used with the speaker's consent |
+| male3 | happy | `own` | voice message, donated | volunteer | used with the speaker's consent |
+| male3 | angry | `own` | voice message, donated | volunteer | used with the speaker's consent |
+| male3 | sad | `own` | voice message, donated | volunteer | used with the speaker's consent |
+| male3 | scared | `own` | voice message, donated | volunteer | used with the speaker's consent |
+| male3 | whisper | `own` | voice message, donated | volunteer | used with the speaker's consent |
 | marko | neutral | `doniraj_8d62869a` | doniraj | `327866c65e87` | CC-BY-4.0 |
 | mila | neutral | `doniraj_b12986e9` | doniraj | `ea054d5f552c` | CC-BY-4.0 |
 | petar | neutral | `doniraj_02ff0820` | doniraj | `42645357a11f` | CC-BY-4.0 |
