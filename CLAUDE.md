@@ -27,12 +27,14 @@ POST /sessions {"source": "netflix" or "youtube", "title_id": "<Netflix or YouTu
                 "lang": "mk", "voice": "<voice id>",
                 "cues": [{"id": "c1", "start": 12.4, "end": 14.9, "text": "Where are you going?"}]}
   -> {"session": "s_8f2a", "cached": 0}
-     The server then dubs the whole session in the background, in cue order.
+     The server then dubs the next 5 minutes (AJ_AHEAD) from the playhead, moving on as the viewer does,
+     and stops when they leave. Add "whole": true to dub every line (scripts/pregenerate.py).
      Lines already dubbed for the same voice come from the cache, so a second viewing is instant.
 GET /sessions/{session}/cues/{cue_id}?at=<playhead seconds>
   -> {"text": "<Macedonian line>", "emotion": "neutral", "seconds": 1.8, "wav": "<base64 WAV>"}
      Waits until the audio is ready. `at` moves the cues near the playhead to the front of the queue.
-GET /sessions/{session}/progress -> {"done": 120, "total": 340}
+GET /sessions/{session}/progress -> {"done": 120, "total": 340, "failed": 0, "ahead": true}
+     `ahead`: every line of those next minutes is ready.
 GET /health -> {"models": "loading" or "ready", "fake": true or false}
 GET /voices -> [{"id": "<voice id>", "name": "..."}]
 GET /extension.zip -> the extension, packed by Diana's deploy script

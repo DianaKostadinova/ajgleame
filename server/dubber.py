@@ -14,8 +14,10 @@ Keys include the prompt and the clip, so a prompt change in server/prep re-trans
 A second session for the same episode finds everything here and is ready at once.
 
 Queue: one worker thread, one line at a time. Order: lines someone is waiting for, then lines
-of sessions in use (most recently asked about first; from the playhead `?at=` onward, then in
-cue order), then sessions nobody has asked about for IDLE seconds.
+of sessions being watched (most recently asked about first), only those in the next AHEAD seconds
+from the playhead `?at=`, then sessions posted with "whole" (scripts/pregenerate.py), every line.
+A viewer who leaves costs at most those few minutes: nothing more is dubbed for a session nobody
+has asked about for IDLE seconds, until someone asks again.
 """
 
 from __future__ import annotations
@@ -69,8 +71,8 @@ LIP_SLOWEST = 0.85  # demo lip sync: a short line is spoken at most this much sl
 BEST_TRIES, BEST_MIN_WORDS, BEST_MAX_CER = 4, 2, 0.12
 CONTEXT = 2        # neighbouring lines the translator sees on each side
 SLOT_EXTRA = 0.6    # a line may run this far past its cue end when the next line starts later
-FOCUS_TTL = 600     # seconds a playhead position keeps its session at the front
-IDLE = 180          # a session nobody asked about for this long waits for a free GPU
+AHEAD = float(os.environ.get("AJ_AHEAD", "300"))  # seconds of the video dubbed ahead of the viewer
+IDLE = 180          # a session nobody asked about for this long has no viewer any more
 
 
 try:
@@ -308,7 +310,7 @@ class Session:
     waiting: dict[str, float] = field(default_factory=dict)  # cue id -> since when
     focus: float | None = None
     best: bool = False  # demo cartoon: voiced with more care (BEST_*)
-    focus_at: float = 0.0
+    whole: bool = False  # dub every line, with or without a viewer (scripts/pregenerate.py)
     seen: float = field(default_factory=time.time)  # last request for this session
 
     def __post_init__(self) -> None:
@@ -328,6 +330,17 @@ class Session:
     def pending(self, cue_id: str) -> bool:
         return cue_id not in self.results and cue_id not in self.errors and cue_id not in self.running
 
+    def window(self) -> list[int]:
+        """The lines to have ready now: from the playhead (the first line until we know it) to AHEAD
+        seconds later."""
+        at = self.focus if self.focus is not None else min((c["start"] for c in self.cues), default=0.0)
+        return [i for i, c in enumerate(self.cues) if c["end"] >= at - 0.5 and c["start"] <= at + AHEAD]
+
+    @property
+    def ahead(self) -> bool:
+        """Every line in the window is ready, so the viewer has nothing to wait for."""
+        return all(self.cues[i]["id"] in self.results or self.cues[i]["id"] in self.errors for i in self.window())
+
     @property
     def done(self) -> int:
         return len(self.results) + len(self.errors)
@@ -343,8 +356,8 @@ class Queue:
         self.cond = threading.Condition()
         threading.Thread(target=self._work, name="gpu-worker", daemon=True).start()
 
-    def add(self, voice: str, cues: list[dict], best: bool = False) -> Session:
-        s = Session(id="s_" + secrets.token_hex(4), voice=voice, cues=cues, best=best)
+    def add(self, voice: str, cues: list[dict], best: bool = False, whole: bool = False) -> Session:
+        s = Session(id="s_" + secrets.token_hex(4), voice=voice, cues=cues, best=best, whole=whole)
         for i, cue in enumerate(cues):  # whatever is on disk already is ready right away
             before, after, slot = s.context(i)
             try:
@@ -367,7 +380,7 @@ class Queue:
         with self.cond:
             s.seen = time.time()
             if at is not None:
-                s.focus, s.focus_at = at, time.time()
+                s.focus = at
             if cue_id is not None and s.pending(cue_id):
                 s.waiting.setdefault(cue_id, time.time())
             self.cond.notify_all()
@@ -385,24 +398,22 @@ class Queue:
                     best = (since, s, s.index[cid])
         if best:
             return best[1], best[2]
-        # 2. sessions in use (asked about in the last IDLE seconds), most recently used first:
-        #    from the playhead onward, then the rest in cue order. A page reload or an abandoned
-        #    tab leaves an old session behind; it no longer holds up the one being watched.
+        # 2. sessions being watched (asked about in the last IDLE seconds), most recently used first,
+        #    and only the next few minutes of each. A page reload or a closed tab leaves an old
+        #    session behind; it soon stops using the GPU.
         now = time.time()
         recent = sorted(self.sessions.values(), key=lambda s: -s.seen)
-        for s in (s for s in recent if now - s.seen < IDLE):
-            if s.focus is not None and now - s.focus_at < FOCUS_TTL:
-                for i, c in enumerate(s.cues):
-                    if c["end"] >= s.focus - 0.5 and s.pending(c["id"]):
-                        return s, i
-            for i, c in enumerate(s.cues):
-                if s.pending(c["id"]):
-                    return s, i
-        # 3. idle sessions, only when nothing in use needs the GPU
         for s in recent:
-            for i, c in enumerate(s.cues):
-                if s.pending(c["id"]):
-                    return s, i
+            if now - s.seen < IDLE:
+                for i in s.window():
+                    if s.pending(s.cues[i]["id"]):
+                        return s, i
+        # 3. whole episodes dubbed ahead of time, when no viewer needs the GPU
+        for s in recent:
+            if s.whole:
+                for i, c in enumerate(s.cues):
+                    if s.pending(c["id"]):
+                        return s, i
         return None
 
     def _work(self) -> None:

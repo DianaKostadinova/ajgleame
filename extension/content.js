@@ -581,11 +581,12 @@
       const { done, total } = S.progress;
       const still = S.lastDone ? (Date.now() - S.lastDone.at) / 1000 : 0;
       const dots = ".".repeat(1 + Math.floor(Date.now() / 500) % 3);
-      if (done >= total) text = "AJ · 🇲🇰 синхронизирано";
+      // "ahead": the next minutes are ready; the server dubs the rest as the video plays
+      if (done >= total || S.progress.ahead) text = "AJ · 🇲🇰 синхронизирано";
       else if (still > 20) text = `AJ · почекај малку, се преведува${dots} ${done}/${total}`;
       else if (still > 6) text = `AJ · се подготвува${dots} ${done}/${total}`;
       else text = `AJ · ${done}/${total}`;
-      if (still > 6 && done < total) title = "Се преведува и се снима македонскиот глас. Првите реплики земаат најмногу време.";
+      if (still > 6 && done < total && !S.progress.ahead) title = "Се преведува и се снима македонскиот глас. Првите реплики земаат најмногу време.";
     } else text = "AJ";
     if (btn.textContent !== text) btn.textContent = text;
     btn.title = title + (title ? "\n" : "") + "Клик: вклучи/исклучи";

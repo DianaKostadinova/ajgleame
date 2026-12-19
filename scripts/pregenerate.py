@@ -141,7 +141,7 @@ def main() -> None:
 
     health = call(args.server, args.key, "GET", "/health")
     print(f"server {args.server}: models {health['models']}{' (fake)' if health.get('fake') else ''}")
-    body = {"source": args.source, "title_id": args.title_id, "lang": "mk", "cues": cues}
+    body = {"source": args.source, "title_id": args.title_id, "lang": "mk", "cues": cues, "whole": True}
     if args.voice:
         body["voice"] = args.voice
     session = call(args.server, args.key, "POST", "/sessions", body)

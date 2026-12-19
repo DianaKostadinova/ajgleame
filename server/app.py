@@ -123,6 +123,7 @@ class NewSession(BaseModel):
     voice: str | None = None
     cast: dict[str, str] = {}   # speaker -> voice id, to set voices by hand
     cues: list[Cue] = Field(min_length=1, max_length=5000)
+    whole: bool = False   # dub every line now, not just the next few minutes (scripts/pregenerate.py)
 
 
 class ChatMessage(BaseModel):
@@ -214,7 +215,8 @@ def new_session(body: NewSession) -> dict:
     if fixed:
         log.info("%d lines of %s %s are hand-checked", fixed, body.source, body.title_id)
     roles = cast.assign(cues, voices_, voice, body.cast)
-    s = queue.add(voice, cues, best=body.source == "youtube" and body.title_id in _demo_ids())
+    s = queue.add(voice, cues, best=body.source == "youtube" and body.title_id in _demo_ids(),
+                  whole=body.whole)
     s.source, s.title_id, s.roles = body.source, body.title_id, roles
     log.info("session %s is %s %s, voice %s, %d speakers (%d lines from the speakers file)",
              s.id, body.source, body.title_id, voice, len(roles), labelled)
@@ -232,7 +234,7 @@ def _session(session: str):
 def progress(session: str) -> dict:
     s = _session(session)
     queue.touch(s)
-    return {"done": s.done, "total": len(s.cues), "failed": len(s.errors)}
+    return {"done": s.done, "total": len(s.cues), "failed": len(s.errors), "ahead": s.ahead}
 
 
 @app.get("/sessions/{session}/cues/{cue_id}", dependencies=[Depends(require_key)])

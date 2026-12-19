@@ -69,7 +69,7 @@ def main() -> None:
     if h["models"] != "ready":
         sys.exit(f"models: {h}")
 
-    body = {"source": a.source, "title_id": a.title_id, "lang": "mk", "cues": cues}
+    body = {"source": a.source, "title_id": a.title_id, "lang": "mk", "cues": cues, "whole": True}
     if a.voice:
         body["voice"] = a.voice
     results: dict[str, dict] = {}
