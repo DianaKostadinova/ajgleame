@@ -1,7 +1,8 @@
+# Template. Copy to mfa-login.ps1 (ignored by git) and fill in your account and device.
 # Refresh the `mfa` AWS profile with a 36-hour MFA-backed session.
 #   powershell -File infra\aws\mfa-login.ps1
 param(
-  [string]$Serial = "arn:aws:iam::418272777449:mfa/stefan-phone",
+  [string]$Serial = "arn:aws:iam::<account-id>:mfa/<device-name>",
   [string]$SourceProfile = "long-term",
   [int]$DurationSeconds = 129600
 )

@@ -7,6 +7,11 @@ dist/
 out/
 models/
 *.wav
-!voices/**/*.wav
+# Only the public CC-BY-4.0 Vezilka clips are committed; recordings of volunteers and the team are private
+!voices/marko/*.wav
+!voices/petar/*.wav
+!voices/elena/*.wav
+!voices/mila/*.wav
 *.mp3
 extension/config.json
+infra/aws/mfa-login.ps1

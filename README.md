@@ -12,14 +12,6 @@ It reads the subtitle track the site already serves (no DRM is touched), transla
 4. Voice: OmniVoice with the Macedonian LoRA adapter, trained on the Vezilka speech dataset
 5. Mix: Web Audio API lowers the original and plays the dub in sync with the video
 
-## AWS access
-
-The GPU box runs on AWS behind MFA. Refresh the `mfa` profile (36-hour session):
-
-```powershell
-powershell -ExecutionPolicy Bypass -File infra\aws\mfa-login.ps1
-```
-
 ## Credits
 
 Voices trained on the [Vezilka](https://huggingface.co/vezilka-ai) speech dataset (CC-BY-4.0).
