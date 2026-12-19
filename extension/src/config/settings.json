@@ -1,0 +1,75 @@
+{
+  "language": "mk",
+  "server": {
+    "defaultUrl": "http://localhost:8000",
+    "allowedSites": ["https://*.trycloudflare.com/*", "http://localhost:8000/*"],
+    "firstRetryDelayMs": 3000,
+    "longestRetryDelayMs": 10000
+  },
+  "links": {
+    "tryItVideo": "https://www.youtube.com/watch?v=jNQXAC9IVRw",
+    "installSection": "#install"
+  },
+  "session": {
+    "language": "mk",
+    "startDelayMs": 50,
+    "maxRetries": 4,
+    "retryDelayMs": 15000,
+    "progressPollMs": 2000
+  },
+  "playback": {
+    "tickMs": 100,
+    "lookaheadSeconds": 20,
+    "maxParallelRequests": 3,
+    "lineRetryDelayMs": 1000,
+    "keepPlayedLinesSeconds": 60,
+    "seekJumpSeconds": 1,
+    "shortestUsefulRemainderSeconds": 0.3
+  },
+  "start": {
+    "linesToWaitFor": 3,
+    "linesWithinSeconds": 15,
+    "longestWaitMs": 30000,
+    "panelDelayMs": 700,
+    "shortestEnglishSeconds": 10,
+    "longestEnglishSeconds": 40,
+    "switchToleranceSeconds": 0.3
+  },
+  "dubbingSpeed": {
+    "expectedSecondsPerLine": 7,
+    "slowestSecondsPerLine": 20,
+    "cachedLineSeconds": 0.5,
+    "slowerThanExpectedFactor": 1.5
+  },
+  "originalSound": {
+    "volumeUnderDub": 0,
+    "fadeSeconds": 0.03,
+    "bassCutoffHz": 100,
+    "sideGain": 0.6
+  },
+  "subtitleSearch": {
+    "pageReplyTimeoutMs": 20000,
+    "netflixReplyTimeoutMs": 40000,
+    "netflixPlayerAttempts": 100,
+    "netflixDownloadAttempts": 75,
+    "netflixAttemptDelayMs": 200,
+    "netflixFilesKept": 6,
+    "youtubeTrackAttempts": 20,
+    "youtubeTrackDelayMs": 500,
+    "youtubeTrackTimeoutMs": 2000,
+    "youtubeTracksToTry": 3,
+    "youtubeTokenAttempts": 50,
+    "youtubeTokenDelayMs": 100,
+    "adCheckMs": 1000
+  },
+  "ui": {
+    "noticeableDelaySeconds": 6,
+    "longDelaySeconds": 20,
+    "roundWaitToSeconds": 5,
+    "subtitleLingerSeconds": 0.3,
+    "tabStatusRefreshMs": 1500,
+    "websiteNoticeMs": 6000,
+    "websiteUpdateNoticeMs": 12000,
+    "websiteCheckDelayMs": 300
+  }
+}

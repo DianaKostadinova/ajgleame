@@ -1,0 +1,43 @@
+/* Everything we draw on the player. The site's own captions are hidden while ours show. */
+html.aj-hides-site-captions .ytp-caption-window-container,
+html.aj-hides-site-captions .player-timedtext { display: none !important; }
+
+#aj-button[hidden], #aj-start-panel[hidden], #aj-start-panel [hidden], #aj-subtitles[hidden] { display: none !important; }
+
+#aj-button {
+  position: absolute; top: 14px; right: 14px; z-index: 2147483647; pointer-events: auto; cursor: pointer;
+  margin: 0; padding: 7px 10px; border: 1px solid rgba(255, 255, 255, .35); border-radius: 16px;
+  font: 600 13px/1 system-ui, sans-serif; color: #fff; background: rgba(200, 16, 46, .85); backdrop-filter: blur(4px);
+}
+#aj-button[data-look="off"] { background: rgba(0, 0, 0, .45); }
+#aj-button[data-look="problem"] { background: rgba(160, 30, 30, .8); }
+
+#aj-start-panel {
+  position: absolute; left: 50%; z-index: 2147483646; box-sizing: border-box;
+  color: #fff; text-align: center; font-family: system-ui, "Segoe UI", sans-serif; line-height: 1.35;
+}
+#aj-start-panel.aj-choice {
+  top: 50%; transform: translate(-50%, -50%); width: min(92%, 34em); padding: 1.4em 1.5em;
+  border: 2px solid #c8102e; border-radius: 1em; background: rgba(12, 12, 16, .93);
+}
+#aj-start-panel.aj-banner {
+  top: 60px; transform: translateX(-50%); width: max-content; max-width: 92%; padding: .6em 1.2em;
+  border-radius: .8em; background: rgba(200, 16, 46, .94); pointer-events: none;
+}
+#aj-start-panel .aj-title { font-weight: 700; }
+#aj-start-panel.aj-choice .aj-title { font-size: 1.25em; }
+#aj-start-panel .aj-note:not(:empty) { margin-top: .3em; }
+#aj-start-panel .aj-choices { display: flex; flex-wrap: wrap; justify-content: center; gap: .8em; margin-top: 1.1em; }
+#aj-start-panel.aj-banner .aj-choices { display: none; }
+#aj-start-panel button {
+  margin: 0; padding: .7em 1.2em; border: 2px solid #c8102e; border-radius: 2em; cursor: pointer;
+  font: 600 1em/1.2 system-ui, "Segoe UI", sans-serif; color: #fff; background: #c8102e;
+}
+#aj-start-panel button.aj-other { border-color: rgba(255, 255, 255, .7); background: transparent; }
+
+#aj-subtitles {
+  position: absolute; left: 50%; bottom: 11%; transform: translateX(-50%); max-width: 84%; z-index: 2147483646;
+  padding: .25em .6em; border-radius: .35em; pointer-events: none; text-align: center; white-space: pre-line;
+  font-family: system-ui, "Segoe UI", sans-serif; font-weight: 600; line-height: 1.3;
+  color: #fff; background: rgba(0, 0, 0, .72); text-shadow: 0 1px 2px #000;
+}

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title data-text="welcome.tabTitle"></title>
+<link rel="icon" href="icons/icon32.png">
+<link rel="stylesheet" href="welcome.css">
+</head>
+<body>
+<main>
+  <header>
+    <img src="icons/icon128.png" alt="">
+    <h1 data-html="welcome.title"></h1>
+  </header>
+  <p class="lead" data-text="welcome.lead"></p>
+  <span id="server" data-text="welcome.server.checking"></span>
+
+  <ol class="steps">
+    <li>
+      <h2 data-text="welcome.pin.title"></h2>
+      <p data-html="welcome.pin.text"></p>
+    </li>
+    <li>
+      <h2 data-text="welcome.play.title"></h2>
+      <p data-html="welcome.play.text"></p>
+      <table class="states">
+        <tr><td><span class="pill" data-text="welcome.example.searching"></span></td><td data-text="welcome.state.searching"></td></tr>
+        <tr><td><span class="pill" data-text="welcome.example.progress"></span></td><td data-text="welcome.state.progress"></td></tr>
+        <tr><td><span class="pill" data-text="button.synced"></span></td><td data-text="welcome.state.synced"></td></tr>
+        <tr><td><span class="pill off" data-text="button.off"></span></td><td data-text="welcome.state.off"></td></tr>
+        <tr><td><span class="pill bad" data-text="button.problem"></span></td><td data-text="welcome.state.problem"></td></tr>
+      </table>
+      <a class="btn" id="try-it" target="_blank" rel="noopener" data-text="welcome.tryIt"></a>
+    </li>
+    <li>
+      <h2 data-text="welcome.voice.title"></h2>
+      <p data-html="welcome.voice.text"></p>
+    </li>
+  </ol>
+
+  <h3 data-text="welcome.tips.title"></h3>
+  <ul class="tips">
+    <li data-html="welcome.tip.toggle"></li>
+    <li data-html="welcome.tip.seek"></li>
+    <li data-html="welcome.tip.firstTime"></li>
+    <li data-html="welcome.tip.manual"></li>
+    <li data-html="welcome.tip.developerMode"></li>
+  </ul>
+</main>
+<script src="welcome.js"></script>
+</body>
+</html>

@@ -297,7 +297,7 @@ def extension_version():
     """The extension's version on the server (no key): the installed extension compares it with its
     own and tells the user when a newer one can be downloaded."""
     import json
-    manifest = ROOT / "extension" / "manifest.json"
+    manifest = ROOT / "extension" / "dist" / "manifest.json"
     if not manifest.is_file():
         raise HTTPException(404, "no extension on this server")
     return {"version": json.loads(manifest.read_text(encoding="utf-8"))["version"]}

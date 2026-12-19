@@ -14,7 +14,7 @@ Edit only your own folder.
 | `server/prep/` | Teammate 3 | Cleaning, translation prompt, emotion, speakable text. Diana commits stubs in the first hour; after that it is Teammate 3's. |
 | `voices/` | Teammate 3 | Reference clips, one per emotion per voice |
 | `site/` | Teammate 3 | Landing page with the extension download, YouTube demo page, `site/videos/` subtitle files |
-| `extension/` | Teammate 2 | Chrome extension: Netflix first, then YouTube |
+| `extension/` | Teammate 2 | Chrome extension in TypeScript: Netflix first, then YouTube. How it is split: `extension/README.md` |
 
 Commit small and push to `main` often. Pull before you push.
 
@@ -60,4 +60,4 @@ Emotions: neutral, happy, angry, sad, scared, whisper.
 
 ## Installing the extension tonight
 
-There is no Chrome Web Store listing yet (review takes days). Download `extension.zip` from the website, unzip it, open `chrome://extensions`, turn on Developer mode, click "Load unpacked" and pick the folder. Nothing to type: Diana's deploy script starts the tunnel first, then writes `extension/config.json` (`{"server": "<tunnel link>", "key": "<demo key>"}`) into the zip. The popup shows both and can override them. `config.json` is never committed.
+There is no Chrome Web Store listing yet (review takes days). Download `extension.zip` from the website, unzip it, open `chrome://extensions`, turn on Developer mode, click "Load unpacked" and pick the folder. Nothing to type: Diana's deploy script starts the tunnel first, then builds the extension and writes `config.json` (`{"server": "<tunnel link>", "key": "<demo key>"}`) into the zip. The popup shows both and can override them. `config.json` is never committed.

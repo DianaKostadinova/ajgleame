@@ -1,0 +1,20 @@
+body { font: 13px system-ui, sans-serif; width: 300px; margin: 12px; color: #222; }
+h1 { font-size: 16px; margin: 0 0 10px; display: flex; justify-content: space-between; align-items: center; }
+label { display: block; margin: 8px 0 2px; color: #555; font-size: 12px; }
+input[type=text], input[type=password], select { width: 100%; box-sizing: border-box; padding: 5px; font: inherit; }
+.row { display: flex; gap: 6px; margin-top: 10px; }
+button { flex: 1; padding: 6px; font: inherit; cursor: pointer; }
+#status { margin-top: 10px; font-size: 12px; color: #555; min-height: 16px; }
+.ok { color: #1a7f37 !important; } .bad { color: #c62828 !important; }
+.switch { font-size: 13px; color: #222; display: flex; gap: 6px; align-items: center; margin: 0; }
+hr { border: 0; border-top: 1px solid #ddd; margin: 12px 0 4px; }
+.brand { display: inline-flex; align-items: center; gap: 6px; }
+.brand img { width: 20px; height: 20px; }
+#tab { background: #fff6e0; border-radius: 6px; padding: 7px 9px; font-size: 12px; color: #444; }
+#tab:empty { display: none; }
+#tab.ok { background: #e8f5ec; color: #1a5f30; }
+#tab.bad { background: #fdecec; color: #a01e1e; }
+#update { margin-top: 6px; background: #fff0c2; border-radius: 6px; padding: 7px 9px; font-size: 12px; }
+#update:empty { display: none; } #update a { color: #a50e13; font-weight: 600; }
+.subs { display: flex; gap: 6px; align-items: center; margin-top: 8px; font-weight: normal; }
+.foot { margin-top: 10px; font-size: 12px; } .foot a { color: #a50e13; }

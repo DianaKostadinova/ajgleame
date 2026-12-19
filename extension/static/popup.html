@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <h1>
+    <span class="brand"><img src="icons/icon32.png" alt=""><span data-text="popup.title"></span></span>
+    <label class="switch"><input type="checkbox" id="enabled"> <span data-text="popup.enabled"></span></label>
+  </h1>
+  <div id="tab"></div>
+  <div id="update"></div>
+
+  <label for="server" data-text="popup.server"></label>
+  <input type="text" id="server" spellcheck="false">
+  <label for="key" data-text="popup.key"></label>
+  <input type="password" id="key" spellcheck="false">
+  <label for="voice" data-text="popup.voice"></label>
+  <select id="voice"><option value="" data-text="popup.voiceLoading"></option></select>
+  <label class="switch subs"><input type="checkbox" id="subs"> <span data-text="popup.subtitles"></span></label>
+
+  <div class="row">
+    <button id="save" data-text="popup.save"></button>
+    <button id="reset" data-text="popup.reset" data-title="popup.resetHint"></button>
+  </div>
+  <div id="status"></div>
+
+  <hr>
+  <label for="file" data-text="popup.file"></label>
+  <input type="file" id="file" accept=".vtt,.ttml,.dfxp,.xml,.srt,text/vtt,application/ttml+xml">
+  <div class="foot"><a href="welcome.html" target="_blank" data-text="popup.help"></a></div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

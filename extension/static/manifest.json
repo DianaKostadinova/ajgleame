@@ -1,0 +1,35 @@
+{
+  "manifest_version": 3,
+  "name": "AJgledame",
+  "description": "Macedonian dubbing for cartoons on Netflix and YouTube.",
+  "version": "0.6.0",
+  "minimum_chrome_version": "120",
+  "icons": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png", "128": "icons/icon128.png" },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "AJgledame",
+    "default_icon": { "16": "icons/icon16.png", "32": "icons/icon32.png" }
+  },
+  "background": { "service_worker": "background.js" },
+  "permissions": ["storage"],
+  "content_scripts": [
+    {
+      "matches": ["https://www.netflix.com/*", "https://www.youtube.com/*"],
+      "js": ["page.js"],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": ["https://www.netflix.com/*", "https://www.youtube.com/*"],
+      "js": ["content.js"],
+      "css": ["content.css"],
+      "run_at": "document_start"
+    },
+    {
+      "matches": [],
+      "js": ["website.js"],
+      "css": ["website.css"],
+      "run_at": "document_idle"
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+:root { --red: #d7141a; --red-dark: #a50e13; --sun: #ffd23f; --ink: #1d1b22; --muted: #5d5a66; --line: #e7e3dc; --paper: #fffaf2; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 760px; margin: 0 auto; padding: 40px 22px 60px; }
+header { display: flex; align-items: center; gap: 14px; margin-bottom: 6px; }
+header img { width: 56px; height: 56px; }
+h1 { font-size: 30px; letter-spacing: -0.02em; margin: 0; }
+h1 span { color: var(--red); }
+.lead { color: var(--muted); font-size: 18px; margin: 6px 0 18px; }
+#server { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); background: #fff;
+  border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; }
+#server::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: #bbb; }
+#server.ok::before { background: #1a9b4b; } #server.bad::before { background: var(--red); }
+ol.steps { list-style: none; padding: 0; margin: 26px 0; display: grid; gap: 12px; counter-reset: s; }
+ol.steps li { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px 16px 62px; position: relative; counter-increment: s; }
+ol.steps li::before { content: counter(s); position: absolute; left: 18px; top: 16px; width: 30px; height: 30px; border-radius: 50%;
+  background: var(--sun); display: grid; place-items: center; font-weight: 700; }
+ol.steps h2 { font-size: 18px; margin: 2px 0 4px; }
+ol.steps p { margin: 0; color: var(--muted); }
+.pill { display: inline-block; white-space: nowrap; font: 600 13px/1 system-ui, sans-serif; color: #fff; padding: 6px 10px;
+  border-radius: 16px; background: rgba(200, 16, 46, .85); vertical-align: 1px; }
+.pill.off { background: #5d5a66; } .pill.bad { background: #a01e1e; }
+table.states { border-collapse: collapse; margin-top: 10px; }
+table.states td { padding: 4px 12px 4px 0; color: var(--muted); font-size: 15px; }
+.btn { display: inline-block; background: var(--red); color: #fff; text-decoration: none; font-weight: 600; padding: 11px 20px; border-radius: 999px; margin-top: 10px; }
+.btn:hover { background: var(--red-dark); }
+h3 { margin: 30px 0 8px; font-size: 18px; }
+ul.tips { margin: 0; padding-left: 20px; color: var(--muted); display: grid; gap: 6px; }
+ul.tips b { color: var(--ink); }
+kbd { font: 13px ui-monospace, monospace; background: #fff; border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; }

@@ -4,7 +4,7 @@
 #   bash infra/aws/deploy.sh [--new-tunnel]
 #
 # 1. dubbing-studio code -> /opt/dub/code       (D:/dubbing-studio/infra/aws/box.sh push code)
-# 2. server/ site/ voices/ extension/ -> /opt/aj
+# 2. server/ site/ voices/ extension/dist/ (built here) -> /opt/aj
 # 3. restarts the server: system service aj-server (restarts itself on a crash and at boot),
 #    uvicorn on 127.0.0.1:8000 (only the tunnel reaches it), real models
 # 4. Cloudflare quick tunnel -> https://<random>.trycloudflare.com. A tunnel that is already
@@ -53,10 +53,13 @@ fi
 
 echo "== AJgleame files"
 parts=()
-for d in server site voices extension; do [ -d "$d" ] && parts+=("$d"); done
-[ -d extension ] || echo "warning: no extension/ yet; no extension.zip this time"
+for d in server site voices; do [ -d "$d" ] && parts+=("$d"); done
+# The extension is TypeScript: only its built folder goes to the machine.
+(cd extension && { [ -d node_modules ] || npm ci --no-fund --no-audit; } && npm run --silent typecheck && npm run --silent build) \
+  || die "the extension does not build"
+parts+=(extension/dist)
 box "sudo mkdir -p /opt/aj && sudo chown ubuntu:ubuntu /opt/aj && rm -rf /opt/aj/.incoming && mkdir /opt/aj/.incoming"
-tar --force-local -cz --exclude=__pycache__ --exclude='*.pyc' --exclude=extension/config.json "${parts[@]}" \
+tar --force-local -cz --exclude=__pycache__ --exclude='*.pyc' --exclude=extension/dist/config.json "${parts[@]}" \
   | box "tar xz -C /opt/aj/.incoming && cd /opt/aj && for d in server site voices extension; do rm -rf \$d; [ -d .incoming/\$d ] && mv .incoming/\$d \$d; done; rm -rf .incoming"
 
 KEY="${AJ_KEY:-$(box 'cat /opt/aj/key 2>/dev/null' || true)}"
@@ -164,10 +167,10 @@ echo "== extension.zip"
 box "LINK='$LINK' bash -s" <<'EOF'
 set -e
 cd /opt/aj
-if [ ! -d extension ]; then echo "skipped: no extension/"; exit 0; fi
+if [ ! -d extension/dist ]; then echo "skipped: no extension/dist"; exit 0; fi
 /opt/pytorch/bin/python - <<'PY'
 import json, os, pathlib, zipfile
-src = pathlib.Path("/opt/aj/extension")
+src = pathlib.Path("/opt/aj/extension/dist")
 config = json.dumps({"server": os.environ["LINK"], "key": pathlib.Path("/opt/aj/key").read_text().strip()}, indent=2)
 tmp = pathlib.Path("/opt/aj/extension.zip.tmp")
 with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as z:
