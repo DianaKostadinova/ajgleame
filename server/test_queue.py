@@ -8,7 +8,7 @@ import time
 import unittest
 from pathlib import Path
 
-from server.dubber import AHEAD, IDLE, Dubber, NotCached, Queue
+from server.dubber import AHEAD, IDLE, QUICK_LINES, Dubber, NotCached, Queue
 from server.engines import FakeEngine
 
 
@@ -59,6 +59,10 @@ class Order(unittest.TestCase):
         self.queue.touch(s, at=1000)
         starts = self.starts(s)
         self.assertEqual((starts[0], starts[-1]), (1000, 1000 + AHEAD))
+
+    def test_starts_where_the_viewer_resumes(self):
+        s = self.queue.add("v", cues(200), at=1200)
+        self.assertEqual(self.starts(s)[0], 1200)
 
     def test_first_line_late_in_the_video(self):
         late = [{**c, "start": c["start"] + 900, "end": c["end"] + 900} for c in cues(5)]
@@ -111,6 +115,28 @@ class Worker(unittest.TestCase):
             q.touch(s, at=300)
             settle(len({*range(first), *s.window()}))
             self.assertFalse(s.errors)
+
+    def checked(self, **options) -> tuple[int, int]:
+        """(lines dubbed, lines checked) for a new session of 10 lines."""
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+            engine, ready, heard = FakeEngine(Path(tmp) / "fake"), threading.Event(), []
+            engine.delay = 0
+            engine.check = lambda wav, text: heard.append(text) or 0.0
+            ready.set()
+            q = Queue(Dubber(engine, Path(tmp)), ready)
+            # hand-checked text: the fake translator's lines are too short to be checked
+            lines = [{**c, "fixed": {"mk": f"ова е реплика број {i}"}} for i, c in enumerate(cues(10))]
+            s = q.add("v", lines, **options)
+            end = time.time() + 20
+            while s.done < 10 and time.time() < end:
+                time.sleep(0.02)
+            return s.done, len(heard)
+
+    def test_first_lines_skip_the_check(self):
+        self.assertEqual(self.checked(), (10, 10 - QUICK_LINES))
+
+    def test_whole_episode_checks_every_line(self):
+        self.assertEqual(self.checked(whole=True), (10, 10))
 
 
 if __name__ == "__main__":

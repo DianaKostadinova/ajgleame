@@ -28,7 +28,8 @@ POST /sessions {"source": "netflix" or "youtube", "title_id": "<Netflix or YouTu
                 "cues": [{"id": "c1", "start": 12.4, "end": 14.9, "text": "Where are you going?"}]}
   -> {"session": "s_8f2a", "cached": 0}
      The server then dubs the next 5 minutes (AJ_AHEAD) from the playhead, moving on as the viewer does,
-     and stops when they leave. Add "whole": true to dub every line (scripts/pregenerate.py).
+     and stops when they leave. `"at": <playhead seconds>` starts there instead of at the beginning.
+     Add "whole": true to dub every line (scripts/pregenerate.py).
      Lines already dubbed for the same voice come from the cache, so a second viewing is instant.
 GET /sessions/{session}/cues/{cue_id}?at=<playhead seconds>
   -> {"text": "<Macedonian line>", "emotion": "neutral", "seconds": 1.8, "wav": "<base64 WAV>"}

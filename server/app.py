@@ -123,6 +123,7 @@ class NewSession(BaseModel):
     voice: str | None = None
     cast: dict[str, str] = {}   # speaker -> voice id, to set voices by hand
     cues: list[Cue] = Field(min_length=1, max_length=5000)
+    at: float | None = Field(None, ge=0)   # where the viewer is, when not at the start
     whole: bool = False   # dub every line now, not just the next few minutes (scripts/pregenerate.py)
 
 
@@ -216,7 +217,7 @@ def new_session(body: NewSession) -> dict:
         log.info("%d lines of %s %s are hand-checked", fixed, body.source, body.title_id)
     roles = cast.assign(cues, voices_, voice, body.cast)
     s = queue.add(voice, cues, best=body.source == "youtube" and body.title_id in _demo_ids(),
-                  whole=body.whole)
+                  whole=body.whole, at=body.at)
     s.source, s.title_id, s.roles = body.source, body.title_id, roles
     log.info("session %s is %s %s, voice %s, %d speakers (%d lines from the speakers file)",
              s.id, body.source, body.title_id, voice, len(roles), labelled)
@@ -245,8 +246,12 @@ async def cue(session: str, cue_id: str, at: float | None = None) -> dict:
         return {"text": "", "emotion": "neutral", "seconds": 0.0, "wav": None}
     queue.touch(s, cue_id, at)
     deadline = time.monotonic() + WAIT
+    end = s.cues[s.index[cue_id]]["end"]
     try:
         while cue_id not in s.results and cue_id not in s.errors:
+            if at is not None and at <= end < s.focus - 0.5 and cue_id not in s.running:
+                # the viewer has moved past this line since asking: let the lines ahead go first
+                raise HTTPException(504, "the video is past this line")
             if time.monotonic() > deadline:
                 raise HTTPException(504, "still dubbing this line; ask again")
             await asyncio.sleep(0.05)
