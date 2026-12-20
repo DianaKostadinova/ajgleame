@@ -16,3 +16,8 @@ It reads the subtitle track the site already serves (no DRM is touched), transla
 
 Voices trained on the [Vezilka](https://huggingface.co/vezilka-ai) speech dataset (CC-BY-4.0).
 OmniVoice weights are CC-BY-NC: fine for this prototype, not for commercial use.
+
+## License
+
+Copyright © 2026 Diana Kostadinova, Arzu Ismaili, and Jana Stojkovska. **All Rights Reserved.**
+This repository is publicly visible for showcase and hackathon evaluation only — no permission is granted to use, run, modify, or redistribute this software. See [LICENSE](LICENSE) for full terms.

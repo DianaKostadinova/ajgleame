@@ -1,0 +1,33 @@
+Copyright (c) 2026 Diana Kostadinova, Arzu Ismaili, and Jana Stojkovska (Team AJgleame).
+All Rights Reserved.
+
+PROPRIETARY — SOURCE-VISIBLE SHOWCASE & EVALUATION NOTICE
+
+This repository is made publicly visible solely for portfolio inspection, academic review,
+and hackathon judging. Making this source code visible does NOT make it "open source."
+
+1. NO LICENSE TO USE, RUN, MODIFY, OR DISTRIBUTE
+Except for the minimum rights required by GitHub's Terms of Service to display this
+repository on GitHub (and temporary execution strictly by authorized hackathon organizers
+and judges solely to evaluate the team's submission), NO permission or license is granted—
+expressly, by implication, estoppel, or otherwise—to:
+  a) use, run, host, deploy, or offer the Software (or any part of it) as a service;
+  b) copy, reproduce, modify, adapt, translate, or create derivative works from the
+     Software, prompts, UI, branding, or original team audio recordings;
+  c) distribute, publish, sell, sublicense, or commercially or non-commercially exploit
+     the Software or any component thereof; or
+  d) use the Software, its code, prompts, or original recordings to train, fine-tune, or
+     evaluate machine learning or artificial intelligence systems.
+
+2. RESERVATION OF IP RIGHTS
+All copyrights, patent rights, trade secrets, and trademark rights (including the names
+"AJgleame" and "Ај гледаме" and associated visual assets) remain the exclusive property
+of the copyright holders.
+
+3. THIRD-PARTY ASSETS & MODELS
+Third-party reference audio clips documented in `voices/CREDITS.md` (such as samples from
+the Vezilka Macedonian Speech Collection licensed under CC-BY-4.0) and external machine
+learning models referenced by this project remain the property of their respective owners
+and are governed by their respective licenses.
+
+For licensing or commercial inquiries, contact the copyright holders directly.
